@@ -11,6 +11,7 @@ import service.ItemCarrito;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -18,11 +19,15 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import domain.Producto;
+import service.ProductoService;
 
 @Controller
 public class PedidoController {
+
+    @Autowired
+    private ProductoService productoService;
 
     @Autowired
     private PedidoService pedidoService;
@@ -37,9 +42,45 @@ public class PedidoController {
     private CarritoService carritoService;
 
     @GetMapping("/pedido/listado")
-    public String listado(Model model) {
+    public String listado(
+            HttpSession session,
+            Model model) {
+
+        Integer usuarioId = (Integer) session.getAttribute("usuarioId");
+
+        if (usuarioId == null) {
+            return "redirect:/login";
+        }
+
+        Usuario usuario = usuarioService.buscarUsuario(usuarioId);
+
+        if (usuario == null || usuario.getRol() == null) {
+            session.invalidate();
+            return "redirect:/login";
+        }
+
+        String rol = usuario.getRol().getNombre();
+
+        if (!"Cliente".equals(rol)
+                && !"Moderador".equals(rol)
+                && !"Administrador".equals(rol)) {
+            return "redirect:/";
+        }
 
         List<Pedido> pedidos = pedidoService.listarPedidos();
+
+        if ("Cliente".equals(rol)) {
+
+            List<Pedido> pedidosCliente = new ArrayList<>();
+
+            for (Pedido pedido : pedidos) {
+                if (pedido.getCliente().getId().equals(usuarioId)) {
+                    pedidosCliente.add(pedido);
+                }
+            }
+
+            pedidos = pedidosCliente;
+        }
 
         model.addAttribute("pedidos", pedidos);
 
@@ -47,12 +88,42 @@ public class PedidoController {
     }
 
     @GetMapping("/pedido/detalle/{id}")
-    public String detalle(@PathVariable Integer id, Model model) {
+    public String detalle(
+            @PathVariable Integer id,
+            HttpSession session,
+            Model model) {
+
+        Integer usuarioId = (Integer) session.getAttribute("usuarioId");
+
+        if (usuarioId == null) {
+            return "redirect:/login";
+        }
+
+        Usuario usuario = usuarioService.buscarUsuario(usuarioId);
+
+        if (usuario == null || usuario.getRol() == null) {
+            session.invalidate();
+            return "redirect:/login";
+        }
 
         Pedido pedido = pedidoService.buscarPedido(id);
 
         if (pedido == null) {
             return "redirect:/pedido/listado";
+        }
+
+        String rol = usuario.getRol().getNombre();
+
+        if ("Cliente".equals(rol)) {
+
+            if (!pedido.getCliente().getId().equals(usuarioId)) {
+                return "redirect:/pedido/listado";
+            }
+
+        } else if (!"Moderador".equals(rol)
+                && !"Administrador".equals(rol)) {
+
+            return "redirect:/";
         }
 
         List<DetallePedido> todosLosDetalles
@@ -76,61 +147,87 @@ public class PedidoController {
     @PostMapping("/pedido/finalizar")
     @Transactional
     public String finalizar(
-            @RequestParam String correo,
+            HttpSession session,
             RedirectAttributes redirectAttributes) {
 
-        // Verificar que el carrito tenga productos
-        List<ItemCarrito> items = carritoService.obtenerItems();
+        Integer usuarioId = (Integer) session.getAttribute("usuarioId");
+
+        if (usuarioId == null) {
+            return "redirect:/login";
+        }
+
+        Usuario cliente = usuarioService.buscarUsuario(usuarioId);
+
+        if (cliente == null || cliente.getRol() == null) {
+            session.invalidate();
+            return "redirect:/login";
+        }
+
+        if (!"Cliente".equals(cliente.getRol().getNombre())) {
+            return "redirect:/";
+        }
+
+        List<ItemCarrito> items
+                = carritoService.obtenerItems(usuarioId);
 
         if (items.isEmpty()) {
             redirectAttributes.addFlashAttribute(
                     "error", "El carrito está vacío.");
+
             return "redirect:/carrito/listado";
         }
-        System.out.println("PRODUCTOS EN CARRITO: " + items.size());
 
-        // Buscar al cliente por su correo
-        Usuario cliente = usuarioService.buscarPorCorreo(correo);
+        List<Producto> productosActuales = new ArrayList<>();
 
-        if (cliente == null || cliente.getRol() == null
-                || cliente.getRol().getId() != 2) {
+        for (ItemCarrito item : items) {
 
-            redirectAttributes.addFlashAttribute(
-                    "error", "No se encontró un cliente con ese correo.");
-            return "redirect:/carrito/listado";
+            Producto productoActual = productoService.buscarProducto(
+                    item.getProducto().getId());
+
+            if (productoActual == null
+                    || !productoActual.isActivo()
+                    || productoActual.getExistencia() < item.getCantidad()) {
+
+                redirectAttributes.addFlashAttribute(
+                        "error",
+                        "Uno de los productos ya no tiene suficiente existencia.");
+
+                return "redirect:/carrito/listado";
+            }
+
+            productosActuales.add(productoActual);
         }
-        System.out.println("CLIENTE ENCONTRADO: " + (cliente != null));
 
-        if (cliente != null) {
-            System.out.println("ROL DEL CLIENTE: " + cliente.getRol().getId());
-        }
-
-        // Crear el pedido
         Pedido pedido = new Pedido();
+
         pedido.setCliente(cliente);
         pedido.setFechaPedido(LocalDateTime.now());
-        pedido.setTotal(carritoService.calcularTotal());
+        pedido.setTotal(carritoService.calcularTotal(usuarioId));
         pedido.setEstado("Pendiente");
-
-        System.out.println("INTENTANDO GUARDAR PEDIDO...");
 
         pedidoService.guardarPedido(pedido);
 
-        // Guardar los productos del pedido
-        for (ItemCarrito item : items) {
+        for (int i = 0; i < items.size(); i++) {
+
+            ItemCarrito item = items.get(i);
+            Producto productoActual = productosActuales.get(i);
+
+            productoActual.setExistencia(
+                    productoActual.getExistencia() - item.getCantidad());
+
+            productoService.guardarProducto(productoActual);
 
             DetallePedido detalle = new DetallePedido();
 
             detalle.setPedido(pedido);
-            detalle.setProducto(item.getProducto());
+            detalle.setProducto(productoActual);
             detalle.setCantidad(item.getCantidad());
-            detalle.setPrecioUnitario(item.getProducto().getPrecio());
+            detalle.setPrecioUnitario(productoActual.getPrecio());
 
             detallePedidoService.guardarDetalle(detalle);
         }
 
-        // Vaciar el carrito después de guardar el pedido
-        carritoService.vaciarCarrito();
+        carritoService.vaciarCarrito(usuarioId);
 
         redirectAttributes.addFlashAttribute(
                 "mensaje", "¡Tu pedido se registró correctamente!");

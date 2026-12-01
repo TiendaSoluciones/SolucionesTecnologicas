@@ -1,80 +1,138 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+
 package service;
 
+import dao.ProductoRepository;
 import domain.Producto;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-/**
- *
- * @author ssanc
- */
+
 @Service
 public class CarritoService {
 
-    private final List<ItemCarrito> items = new ArrayList<>();
+    @Autowired
+    private ProductoRepository productoRepository;
 
-    public void agregarProducto(Producto producto) {
+    private final Map<Integer, List<ItemCarrito>> carritos
+            = new HashMap<>();
 
-        for (ItemCarrito item : items) {
-            if (item.getProducto().getId().equals(producto.getId())) {
-                item.setCantidad(item.getCantidad() + 1);
-                return;
-            }
+    private List<ItemCarrito> obtenerCarrito(Integer usuarioId) {
+        return carritos.computeIfAbsent(
+                usuarioId,
+                id -> new ArrayList<>()
+        );
+    }
+
+    public void agregarProducto(Integer usuarioId, Producto producto) {
+
+        Producto productoActual = productoRepository
+                .findById(producto.getId())
+                .orElse(null);
+
+        if (productoActual == null
+                || !productoActual.isActivo()
+                || productoActual.getExistencia() <= 0) {
+            return;
         }
 
-        items.add(new ItemCarrito(producto, 1));
-    }
-
-    public void eliminarProducto(Integer idProducto) {
-        items.removeIf(item
-                -> item.getProducto().getId().equals(idProducto));
-    }
-
-    public void actualizarCantidad(Integer idProducto, int cantidad) {
+        List<ItemCarrito> items = obtenerCarrito(usuarioId);
 
         for (ItemCarrito item : items) {
-            if (item.getProducto().getId().equals(idProducto)) {
 
-                if (cantidad <= 0) {
-                    eliminarProducto(idProducto);
-                } else {
-                    item.setCantidad(cantidad);
+            if (item.getProducto().getId().equals(productoActual.getId())) {
+
+                if (item.getCantidad()
+                        < productoActual.getExistencia()) {
+
+                    item.setCantidad(item.getCantidad() + 1);
                 }
 
                 return;
             }
         }
+
+        items.add(new ItemCarrito(productoActual, 1));
     }
 
-    public List<ItemCarrito> obtenerItems() {
-        return items;
+    public void eliminarProducto(Integer usuarioId, Integer idProducto) {
+
+        List<ItemCarrito> items = obtenerCarrito(usuarioId);
+
+        items.removeIf(item
+                -> item.getProducto().getId().equals(idProducto));
     }
 
-    public double calcularTotal() {
-        double total = 0;
+    public void actualizarCantidad(
+            Integer usuarioId,
+            Integer idProducto,
+            int cantidad) {
+
+        List<ItemCarrito> items = obtenerCarrito(usuarioId);
 
         for (ItemCarrito item : items) {
+
+            if (item.getProducto().getId().equals(idProducto)) {
+
+                if (cantidad <= 0) {
+                    eliminarProducto(usuarioId, idProducto);
+                    return;
+                }
+
+                Producto productoActual = productoRepository
+                        .findById(idProducto)
+                        .orElse(null);
+
+                if (productoActual == null
+                        || !productoActual.isActivo()
+                        || productoActual.getExistencia() <= 0) {
+
+                    eliminarProducto(usuarioId, idProducto);
+                    return;
+                }
+
+                int cantidadPermitida = Math.min(
+                        cantidad,
+                        productoActual.getExistencia()
+                );
+
+                item.setProducto(productoActual);
+                item.setCantidad(cantidadPermitida);
+
+                return;
+            }
+        }
+    }
+
+    public List<ItemCarrito> obtenerItems(Integer usuarioId) {
+        return obtenerCarrito(usuarioId);
+    }
+
+    public double calcularTotal(Integer usuarioId) {
+
+        double total = 0;
+
+        for (ItemCarrito item : obtenerCarrito(usuarioId)) {
             total += item.getSubtotal();
         }
 
         return total;
     }
 
-    public int calcularCantidadProductos() {
+    public int calcularCantidadProductos(Integer usuarioId) {
+
         int cantidad = 0;
 
-        for (ItemCarrito item : items) {
+        for (ItemCarrito item : obtenerCarrito(usuarioId)) {
             cantidad += item.getCantidad();
         }
 
         return cantidad;
     }
 
-    public void vaciarCarrito() {
-        items.clear();
+    public void vaciarCarrito(Integer usuarioId) {
+        obtenerCarrito(usuarioId).clear();
     }
 }

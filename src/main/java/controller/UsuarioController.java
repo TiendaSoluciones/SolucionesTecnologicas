@@ -15,6 +15,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.UUID;
+import org.springframework.web.multipart.MultipartFile;
 
 @Controller
 public class UsuarioController {
@@ -25,7 +30,6 @@ public class UsuarioController {
     @Autowired
     private RolService rolService;
 
-    
     @GetMapping("/registro")
     public String registro(Model model) {
 
@@ -34,13 +38,11 @@ public class UsuarioController {
         return "usuario/registro";
     }
 
-   
     @PostMapping("/usuario/guardar")
     public String guardar(
             @ModelAttribute Usuario usuario,
             RedirectAttributes redirectAttributes) {
 
-        
         Usuario existe = usuarioService.buscarPorCorreo(
                 usuario.getCorreo().trim().toLowerCase()
         );
@@ -54,7 +56,6 @@ public class UsuarioController {
             return "redirect:/registro";
         }
 
-        
         Rol rolCliente = rolService.buscarPorNombre("Cliente");
 
         if (rolCliente == null) {
@@ -68,10 +69,8 @@ public class UsuarioController {
 
         usuario.setCorreo(usuario.getCorreo().trim().toLowerCase());
 
-        
         usuario.setRol(rolCliente);
 
-        
         usuarioService.guardarUsuario(usuario);
 
         redirectAttributes.addFlashAttribute(
@@ -81,14 +80,12 @@ public class UsuarioController {
         return "redirect:/login";
     }
 
-    
     @GetMapping({"/login", "/usuario/login"})
     public String login() {
 
         return "usuario/login";
     }
 
-    
     @PostMapping("/login")
     public String iniciarSesion(
             @RequestParam String correo,
@@ -111,7 +108,6 @@ public class UsuarioController {
             return "usuario/login";
         }
 
-        
         session.setAttribute("usuarioId", usuario.getId());
 
         session.setAttribute(
@@ -122,10 +118,13 @@ public class UsuarioController {
                 "usuarioCorreo", usuario.getCorreo()
         );
 
+        session.setAttribute(
+                "usuarioRol", usuario.getRol().getNombre()
+        );
+
         return "redirect:/usuario/perfil";
     }
 
-    
     @GetMapping("/usuario/perfil")
     public String perfil(
             HttpSession session,
@@ -149,7 +148,6 @@ public class UsuarioController {
         return "usuario/perfil";
     }
 
-    
     @PostMapping("/usuario/perfil/guardar")
     public String actualizarPerfil(
             @ModelAttribute Usuario datos,
@@ -205,7 +203,97 @@ public class UsuarioController {
         return "redirect:/usuario/perfil";
     }
 
-    
+    @PostMapping("/usuario/perfil/foto")
+    public String actualizarFoto(
+            @RequestParam("imagen") MultipartFile imagen,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+
+        Integer id = (Integer) session.getAttribute("usuarioId");
+
+        if (id == null) {
+            return "redirect:/login";
+        }
+
+        Usuario usuario = usuarioService.buscarUsuario(id);
+
+        if (usuario == null) {
+            session.invalidate();
+            return "redirect:/login";
+        }
+
+        if (imagen.isEmpty()) {
+            redirectAttributes.addFlashAttribute(
+                    "error", "Seleccioná una imagen."
+            );
+            return "redirect:/usuario/perfil";
+        }
+
+        String tipo = imagen.getContentType();
+
+        if (tipo == null || !tipo.startsWith("image/")) {
+            redirectAttributes.addFlashAttribute(
+                    "error", "El archivo debe ser una imagen."
+            );
+            return "redirect:/usuario/perfil";
+        }
+
+        String nombreOriginal = imagen.getOriginalFilename();
+
+        if (nombreOriginal == null || !nombreOriginal.contains(".")) {
+            redirectAttributes.addFlashAttribute(
+                    "error", "El archivo no tiene una extensión válida."
+            );
+            return "redirect:/usuario/perfil";
+        }
+
+        String extension = nombreOriginal.substring(
+                nombreOriginal.lastIndexOf(".")
+        ).toLowerCase();
+
+        if (!extension.equals(".jpg")
+                && !extension.equals(".jpeg")
+                && !extension.equals(".png")
+                && !extension.equals(".webp")) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error", "Usá una imagen JPG, PNG o WEBP."
+            );
+
+            return "redirect:/usuario/perfil";
+        }
+
+        try {
+            Path carpeta = Path.of("uploads", "perfiles");
+
+            Files.createDirectories(carpeta);
+
+            String nombreArchivo = UUID.randomUUID() + extension;
+
+            Path destino = carpeta.resolve(nombreArchivo);
+
+            imagen.transferTo(destino);
+
+            usuario.setRutaImagen(
+                    "/uploads/perfiles/" + nombreArchivo
+            );
+
+            usuarioService.guardarUsuario(usuario);
+
+            redirectAttributes.addFlashAttribute(
+                    "mensaje", "Foto de perfil actualizada correctamente."
+            );
+
+        } catch (IOException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error", "No se pudo guardar la imagen."
+            );
+        }
+
+        return "redirect:/usuario/perfil";
+    }
+
     @PostMapping("/logout")
     public String cerrarSesion(HttpSession session) {
 

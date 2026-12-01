@@ -1,3 +1,4 @@
+
 package controller;
 
 import domain.Producto;
@@ -10,7 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import service.CategoriaService;
-import java.util.List;
+import jakarta.servlet.http.HttpSession;
 
 @Controller
 public class ProductoController {
@@ -21,10 +22,26 @@ public class ProductoController {
     @Autowired
     private CategoriaService categoriaService;
 
+    private String validarAcceso(HttpSession session) {
+
+        if (session.getAttribute("usuarioId") == null) {
+            return "redirect:/usuario/login";
+        }
+
+        String rol = (String) session.getAttribute("usuarioRol");
+
+        if ("Moderador".equals(rol) || "Administrador".equals(rol)) {
+            return null;
+        }
+
+        return "redirect:/";
+    }
+
     @GetMapping("/producto/listado")
     public String listado(
             @RequestParam(required = false) String busqueda,
             Model model) {
+
         var productos = (busqueda == null || busqueda.isBlank())
                 ? productoService.listarProductos()
                 : productoService.buscarPorNombre(busqueda);
@@ -50,33 +67,75 @@ public class ProductoController {
     }
 
     @GetMapping("/producto/nuevo")
-    public String nuevo(Producto producto, Model model) {
+    public String nuevo(
+            Producto producto,
+            Model model,
+            HttpSession session) {
+
+        String acceso = validarAcceso(session);
+
+        if (acceso != null) {
+            return acceso;
+        }
+
         model.addAttribute("categorias", categoriaService.listarCategorias());
+
         return "producto/modifica";
     }
 
     @PostMapping("/producto/guardar")
-    public String guardar(Producto producto) {
+    public String guardar(
+            Producto producto,
+            HttpSession session) {
+
+        String acceso = validarAcceso(session);
+
+        if (acceso != null) {
+            return acceso;
+        }
+
         productoService.guardarProducto(producto);
+
         return "redirect:/producto/listado";
     }
 
     @GetMapping("/producto/modificar/{id}")
-    public String modificar(@PathVariable Integer id, Model model) {
+    public String modificar(
+            @PathVariable Integer id,
+            Model model,
+            HttpSession session) {
+
+        String acceso = validarAcceso(session);
+
+        if (acceso != null) {
+            return acceso;
+        }
+
         Producto producto = productoService.buscarProducto(id);
-        
-        if (producto == null){
+
+        if (producto == null) {
             return "redirect:/producto/listado";
         }
+
         model.addAttribute("producto", producto);
         model.addAttribute("categorias", categoriaService.listarCategorias());
-        
+
         return "producto/modifica";
     }
 
     @GetMapping("/producto/eliminar/{id}")
-    public String eliminar(@PathVariable Integer id) {
+    public String eliminar(
+            @PathVariable Integer id,
+            HttpSession session) {
+
+        String acceso = validarAcceso(session);
+
+        if (acceso != null) {
+            return acceso;
+        }
+
         productoService.eliminarProducto(id);
+
         return "redirect:/producto/listado";
     }
 }

@@ -20,6 +20,7 @@ public class Usuario {
     private String correo;
     private String telefono;
     private String contrasena;
+    private String rutaImagen;
 
     @ManyToOne
     @JoinColumn(name = "rol_id")
@@ -74,6 +75,14 @@ public class Usuario {
 
     public void setRol(Rol rol) {
         this.rol = rol;
+    }
+
+    public String getRutaImagen() {
+        return rutaImagen;
+    }
+
+    public void setRutaImagen(String rutaImagen) {
+        this.rutaImagen = rutaImagen;
     }
 
 }

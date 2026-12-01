@@ -1,6 +1,17 @@
 CREATE DATABASE IF NOT EXISTS tienda_soluciones_tecnologicas;
 USE tienda_soluciones_tecnologicas;
 
+CREATE USER 'soluciones_app'@'localhost'
+IDENTIFIED BY '12345678';
+
+ALTER USER 'soluciones_app'@'localhost'
+IDENTIFIED BY '12345678';
+
+GRANT ALL PRIVILEGES ON tienda_soluciones_tecnologicas.*
+TO 'soluciones_app'@'localhost';
+
+SHOW GRANTS FOR 'soluciones_app'@'localhost';
+
 CREATE TABLE rol (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(50) NOT NULL UNIQUE
@@ -15,6 +26,9 @@ CREATE TABLE usuario (
     rol_id INT NOT NULL,
     CONSTRAINT fk_usuario_rol FOREIGN KEY (rol_id) REFERENCES rol(id)
 );
+
+ALTER TABLE usuario
+ADD COLUMN ruta_imagen VARCHAR(255);
 
 CREATE TABLE categoria (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -83,4 +97,86 @@ CREATE TABLE reparacion (
     CONSTRAINT chk_reparacion_costo CHECK (costo IS NULL OR costo >= 0)
 );
 
-INSERT INTO rol (nombre) VALUES ('Administrador'), ('Cliente'), ('Técnico');
+INSERT INTO rol (nombre) VALUES ('Administrador'), ('Cliente'), ('Moderador');
+
+INSERT INTO categoria (nombre, descripcion)
+SELECT 'Accesorios', 'Accesorios para computadoras y dispositivos'
+WHERE NOT EXISTS (
+    SELECT 1 FROM categoria WHERE nombre = 'Accesorios'
+);
+
+SET @categoria_id = (
+    SELECT id
+    FROM categoria
+    WHERE nombre = 'Accesorios'
+    LIMIT 1
+);
+
+INSERT INTO producto (
+    nombre,
+    descripcion,
+    precio,
+    existencia,
+    activo,
+    imagen,
+    categoria_id
+)
+VALUES (
+    'Logitech G PRO',
+    'Mouse inalámbrico con conexión USB y diseño ergonómico.',
+    51000.00,
+    15,
+    TRUE,
+    'https://www.intelec.co.cr/wp-content/uploads/2023/06/910-005271.jpg.webp',
+    @categoria_id
+);
+
+INSERT INTO rol (nombre)
+SELECT 'Administrador'
+WHERE NOT EXISTS (
+    SELECT 1 FROM rol WHERE nombre = 'Administrador'
+);
+
+INSERT INTO rol (nombre)
+SELECT 'Moderador'
+WHERE NOT EXISTS (
+    SELECT 1 FROM rol WHERE nombre = 'Moderador'
+);
+
+INSERT INTO usuario
+    (nombre_completo, correo, telefono, contrasena, rol_id)
+SELECT
+    'Administrador del sistema',
+    'admin@solucionestecnologicas.com',
+    '00000000',
+    'Admin2026!',
+    r.id
+FROM rol r
+WHERE r.nombre = 'Administrador'
+AND NOT EXISTS (
+    SELECT 1
+    FROM usuario
+    WHERE correo = 'admin@solucionestecnologicas.com'
+);
+
+INSERT INTO usuario
+    (nombre_completo, correo, telefono, contrasena, rol_id)
+SELECT
+    'Moderador del sistema',
+    'moderador@solucionestecnologicas.com',
+    '00000000',
+    'Moderador2026!',
+    r.id
+FROM rol r
+WHERE r.nombre = 'Moderador'
+AND NOT EXISTS (
+    SELECT 1
+    FROM usuario
+    WHERE correo = 'moderador@solucionestecnologicas.com'
+);
+
+SELECT
+    nombre_completo,
+    correo,
+    contrasena
+FROM usuario u;

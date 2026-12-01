@@ -23,7 +23,15 @@ public class UsuarioService {
     public Usuario buscarPorCorreo(String correo) {
         return usuarioRepository.findByCorreo(correo);
     }
+    
+    public long contarClientes() {
+        return usuarioRepository.countByRol_Nombre("Cliente");
+    }
 
+    public long contarModeradores() {
+        return usuarioRepository.countByRol_Nombre("Moderador");
+    }
+    
     public void guardarUsuario(Usuario usuario) {
         usuarioRepository.save(usuario);
     }

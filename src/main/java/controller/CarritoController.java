@@ -1,10 +1,8 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+
 package controller;
 
 import domain.Producto;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,10 +11,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import service.CarritoService;
 import service.ProductoService;
-/**
- *
- * @author ssanc
- */
 
 @Controller
 public class CarritoController {
@@ -28,42 +22,87 @@ public class CarritoController {
     private ProductoService productoService;
 
     @GetMapping("/carrito/listado")
-    public String listar(Model model) {
+    public String listar(HttpSession session, Model model) {
 
-        model.addAttribute("detalles", carritoService.obtenerItems());
-        model.addAttribute("total", carritoService.calcularTotal());
-        model.addAttribute("cantidadProductos",
-                carritoService.calcularCantidadProductos());
+        Integer usuarioId = (Integer) session.getAttribute("usuarioId");
+
+        if (usuarioId == null) {
+            return "redirect:/login";
+        }
+
+        model.addAttribute(
+                "detalles",
+                carritoService.obtenerItems(usuarioId)
+        );
+
+        model.addAttribute(
+                "total",
+                carritoService.calcularTotal(usuarioId)
+        );
+
+        model.addAttribute(
+                "cantidadProductos",
+                carritoService.calcularCantidadProductos(usuarioId)
+        );
 
         return "carrito/listado";
     }
 
     @PostMapping("/carrito/agregar")
-    public String agregar(@RequestParam Integer idProducto) {
+    public String agregar(
+            @RequestParam Integer idProducto,
+            HttpSession session) {
+
+        Integer usuarioId = (Integer) session.getAttribute("usuarioId");
+
+        if (usuarioId == null) {
+            return "redirect:/login";
+        }
 
         Producto producto = productoService.buscarProducto(idProducto);
 
         if (producto != null && producto.isActivo()
                 && producto.getExistencia() > 0) {
-            carritoService.agregarProducto(producto);
+
+            carritoService.agregarProducto(usuarioId, producto);
         }
 
         return "redirect:/carrito/listado";
     }
 
     @PostMapping("/carrito/eliminar")
-    public String eliminar(@RequestParam Integer idProducto) {
+    public String eliminar(
+            @RequestParam Integer idProducto,
+            HttpSession session) {
 
-        carritoService.eliminarProducto(idProducto);
+        Integer usuarioId = (Integer) session.getAttribute("usuarioId");
+
+        if (usuarioId == null) {
+            return "redirect:/login";
+        }
+
+        carritoService.eliminarProducto(usuarioId, idProducto);
 
         return "redirect:/carrito/listado";
     }
 
     @PostMapping("/carrito/actualizar")
-    public String actualizar(@RequestParam Integer idProducto,
-                             @RequestParam int cantidad) {
+    public String actualizar(
+            @RequestParam Integer idProducto,
+            @RequestParam int cantidad,
+            HttpSession session) {
 
-        carritoService.actualizarCantidad(idProducto, cantidad);
+        Integer usuarioId = (Integer) session.getAttribute("usuarioId");
+
+        if (usuarioId == null) {
+            return "redirect:/login";
+        }
+
+        carritoService.actualizarCantidad(
+                usuarioId,
+                idProducto,
+                cantidad
+        );
 
         return "redirect:/carrito/listado";
     }
