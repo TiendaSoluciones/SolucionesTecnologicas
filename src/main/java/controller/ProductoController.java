@@ -1,4 +1,3 @@
-
 package controller;
 
 import domain.Producto;
@@ -40,24 +39,89 @@ public class ProductoController {
     @GetMapping("/producto/listado")
     public String listado(
             @RequestParam(required = false) String busqueda,
-            Model model) {
+            @RequestParam(required = false, defaultValue = "todos") String estado,
+            Model model,
+            HttpSession session) {
 
-        var productos = (busqueda == null || busqueda.isBlank())
-                ? productoService.listarProductos()
-                : productoService.buscarPorNombre(busqueda);
+        String rol = (String) session.getAttribute("usuarioRol");
+
+        boolean administrador
+                = "Administrador".equals(rol) || "Moderador".equals(rol);
+
+        java.util.List<Producto> productos;
+
+        if (administrador) {
+
+            if (busqueda == null || busqueda.isBlank()) {
+
+                switch (estado) {
+                    case "activos":
+                        productos = productoService.listarProductosActivos();
+                        break;
+
+                    case "inactivos":
+                        productos = productoService.listarProductosInactivos();
+                        break;
+
+                    default:
+                        estado = "todos";
+                        productos = productoService.listarProductos();
+                        break;
+                }
+
+            } else {
+
+                switch (estado) {
+                    case "activos":
+                        productos = productoService.buscarActivosPorNombre(busqueda);
+                        break;
+
+                    case "inactivos":
+                        productos = productoService.buscarInactivosPorNombre(busqueda);
+                        break;
+
+                    default:
+                        estado = "todos";
+                        productos = productoService.buscarPorNombre(busqueda);
+                        break;
+                }
+            }
+
+        } else {
+
+            estado = "activos";
+
+            productos = (busqueda == null || busqueda.isBlank())
+                    ? productoService.listarProductosActivos()
+                    : productoService.buscarActivosPorNombre(busqueda);
+
+        }
 
         model.addAttribute("productos", productos);
         model.addAttribute("busqueda", busqueda);
+        model.addAttribute("estado", estado);
+        model.addAttribute("esAdministrador", administrador);
 
         return "producto/listado";
     }
 
     @GetMapping("/producto/detalle/{id}")
-    public String detalle(@PathVariable Integer id, Model model) {
+    public String detalle(
+            @PathVariable Integer id,
+            Model model,
+            HttpSession session) {
 
         Producto producto = productoService.buscarProducto(id);
 
         if (producto == null) {
+            return "redirect:/producto/listado";
+        }
+
+        String rol = (String) session.getAttribute("usuarioRol");
+        boolean administrador
+                = "Administrador".equals(rol) || "Moderador".equals(rol);
+
+        if (!producto.isActivo() && !administrador) {
             return "redirect:/producto/listado";
         }
 

@@ -16,8 +16,28 @@ public class ProductoService {
         return productoRepository.findAll();
     }
 
+    // Listar solamente activos
+    public List<Producto> listarProductosActivos() {
+        return productoRepository.findByActivoTrue();
+    }
+
+    // Listar solamente inactivos
+    public List<Producto> listarProductosInactivos() {
+        return productoRepository.findByActivoFalse();
+    }
+
     public List<Producto> buscarPorNombre(String nombre) {
         return productoRepository.findByNombreContainingIgnoreCase(nombre);
+    }
+
+    // Buscar activos por nombre
+    public List<Producto> buscarActivosPorNombre(String nombre) {
+        return productoRepository.findByActivoTrueAndNombreContainingIgnoreCase(nombre);
+    }
+
+    // Buscar inactivos por nombre
+    public List<Producto> buscarInactivosPorNombre(String nombre) {
+        return productoRepository.findByActivoFalseAndNombreContainingIgnoreCase(nombre);
     }
 
     public Producto buscarProducto(Integer id) {
