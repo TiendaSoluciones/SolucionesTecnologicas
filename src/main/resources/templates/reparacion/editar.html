@@ -1,0 +1,277 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <title>Actualizar reparación | Soluciones Tecnológicas</title>
+
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+              rel="stylesheet">
+
+        <style>
+            body {
+                background: #f5f7fa;
+                font-family: Arial, sans-serif;
+            }
+
+            .titulo {
+                color: #174477;
+            }
+
+            .formulario {
+                max-width: 850px;
+                margin: 45px auto;
+                background: white;
+                padding: 35px;
+                border-radius: 12px;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            }
+            .bg-orange {
+                background-color: #ea580c !important;
+                color: white;
+            }
+        </style>
+    </head>
+
+    <body>
+
+        <div th:replace="~{general/fragmentos :: menu}"></div>
+
+        <main class="container">
+
+            <div class="formulario">
+
+                <h2 class="titulo fw-bold mb-2">
+                    Actualizar reparación
+                </h2>
+
+                <p class="text-muted mb-4">
+                    Registra el diagnóstico, resultado y estado actual del servicio.
+                </p>
+
+                <hr>
+
+                <!-- Información del cliente -->
+
+                <h5 class="titulo fw-bold mb-3">
+                    Información del cliente
+                </h5>
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Número de reparación
+                        </label>
+
+                        <input type="text"
+                               class="form-control"
+                               th:value="${reparacion.id}"
+                               readonly>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Nombre del cliente
+                        </label>
+
+                        <input type="text"
+                               class="form-control"
+                               th:value="${reparacion.cliente != null
+                               ? reparacion.cliente.nombreCompleto
+                               : reparacion.nombreCliente}"
+                               readonly>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Teléfono
+                        </label>
+
+                        <input type="text"
+                               class="form-control"
+                               th:value="${reparacion.cliente != null
+                               ? reparacion.cliente.telefono
+                               : reparacion.telefonoCliente}"
+                               readonly>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Dispositivo
+                        </label>
+
+                        <input type="text"
+                               class="form-control"
+                               th:value="${reparacion.dispositivo.tipoDispositivo
+                               + ' - '
+                               + reparacion.dispositivo.marcaModelo}"
+                               readonly>
+
+                    </div>
+
+                    <div class="col-12">
+
+                        <label class="form-label">
+                            Problema reportado
+                        </label>
+
+                        <textarea class="form-control"
+                                  rows="3"
+                                  readonly
+                                  th:text="${reparacion.problemaReportado}">
+                        </textarea>
+
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <!-- Información técnica -->
+
+                <h5 class="titulo fw-bold mb-3">
+                    Información técnica
+                </h5>
+
+                <form th:action="@{/reparacion/actualizar}"
+                      method="post">
+
+                    <input type="hidden"
+                           name="id"
+                           th:value="${reparacion.id}">
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Estado de la reparación
+                        </label>
+
+                        <div class="mb-3">
+                            <span class="badge fs-6"
+                                  th:classappend="${reparacion.estado == 'Recibida' ? 'bg-primary' :
+                                  reparacion.estado == 'En revisión' ? 'bg-warning text-dark' :
+                                  reparacion.estado == 'En reparación' ? 'bg-orange' :
+                                  reparacion.estado == 'Reparada' ? 'bg-success' :
+                                  reparacion.estado == 'Entregada' ? 'bg-secondary' :
+                                  'bg-dark'}"
+                                  th:text="${reparacion.estado}">
+                            </span>
+                        </div>
+
+                        <label class="form-label">
+                            Cambiar estado
+                        </label>
+
+                        <select name="estado"
+                                class="form-select"
+                                required>
+
+                            <option value="Recibida"
+                                    th:selected="${reparacion.estado == 'Recibida'}">
+                                Recibida
+                            </option>
+
+                            <option value="En revisión"
+                                    th:selected="${reparacion.estado == 'En revisión'}">
+                                En revisión
+                            </option>
+
+                            <option value="En reparación"
+                                    th:selected="${reparacion.estado == 'En reparación'}">
+                                En reparación
+                            </option>
+
+                            <option value="Reparada"
+                                    th:selected="${reparacion.estado == 'Reparada'}">
+                                Reparada
+                            </option>
+
+                            <option value="Entregada"
+                                    th:selected="${reparacion.estado == 'Entregada'}">
+                                Entregada
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Diagnóstico técnico
+                        </label>
+
+                        <textarea name="diagnostico"
+                                  class="form-control"
+                                  rows="4"
+                                  placeholder="Describe qué problema encontraste..."
+                                  th:text="${reparacion.diagnostico}">
+                        </textarea>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Resultado técnico
+                        </label>
+
+                        <textarea name="resultadoTecnico"
+                                  class="form-control"
+                                  rows="4"
+                                  placeholder="Describe el trabajo realizado..."
+                                  th:text="${reparacion.resultadoTecnico}">
+                        </textarea>
+
+                    </div>
+
+                    <div class="mb-4">
+
+                        <label class="form-label">
+                            Costo de la reparación (₡)
+                        </label>
+
+                        <input type="number"
+                               name="costo"
+                               class="form-control"
+                               min="0"
+                               step="0.01"
+                               placeholder="Ej. 15000"
+                               th:value="${reparacion.costo}">
+
+                    </div>
+
+                    <div class="d-flex justify-content-between
+                         flex-wrap gap-2">
+
+                        <a th:href="@{/reparacion/gestionar}"
+                           class="btn btn-outline-secondary">
+                            Cancelar
+                        </a>
+
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Guardar cambios
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </main>
+
+    </body>
+</html>

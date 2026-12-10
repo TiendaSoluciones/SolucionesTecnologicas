@@ -33,14 +33,12 @@ public class ReparacionController {
     @Autowired
     private UsuarioService usuarioService;
 
-    
     @GetMapping("/servicios")
     public String servicios() {
 
         return "reparacion/servicios";
     }
 
-    
     @GetMapping("/reparacion/nueva")
     public String nueva(
             HttpSession session,
@@ -52,17 +50,21 @@ public class ReparacionController {
             return "redirect:/login";
         }
 
+        String rol = (String) session.getAttribute("usuarioRol");
+
         model.addAttribute("reparacion", new Reparacion());
+        model.addAttribute("esTecnico", "Técnico".equals(rol));
 
         return "reparacion/solicitud";
     }
 
-    
     @PostMapping("/reparacion/guardar")
     public String guardar(
             @RequestParam String tipoDispositivo,
             @RequestParam String marcaModelo,
             @RequestParam String problemaReportado,
+            @RequestParam(required = false) String nombreCliente,
+            @RequestParam(required = false) String telefonoCliente,
             HttpSession session,
             RedirectAttributes redirectAttributes) {
 
@@ -72,12 +74,14 @@ public class ReparacionController {
             return "redirect:/login";
         }
 
-        Usuario cliente = usuarioService.buscarUsuario(id);
+        Usuario usuario = usuarioService.buscarUsuario(id);
 
-        if (cliente == null) {
+        if (usuario == null) {
             session.invalidate();
             return "redirect:/login";
         }
+
+        String rol = (String) session.getAttribute("usuarioRol");
 
         if (tipoDispositivo.isBlank()
                 || marcaModelo.isBlank()
@@ -90,40 +94,56 @@ public class ReparacionController {
             return "redirect:/reparacion/nueva";
         }
 
-        
         Dispositivo dispositivo = new Dispositivo();
-
         dispositivo.setTipoDispositivo(tipoDispositivo);
         dispositivo.setMarcaModelo(marcaModelo);
-        dispositivo.setCliente(cliente);
 
-        
-        dispositivoService.guardarDispositivo(dispositivo);
-
-        
         Reparacion reparacion = new Reparacion();
 
         reparacion.setProblemaReportado(problemaReportado);
-
         reparacion.setEstado("Recibida");
-
         reparacion.setFechaSolicitud(LocalDateTime.now());
-
         reparacion.setDispositivo(dispositivo);
 
-        reparacion.setCliente(cliente);
+        if ("Técnico".equals(rol)) {
 
-        
+            if (nombreCliente == null || nombreCliente.isBlank()
+                    || telefonoCliente == null || telefonoCliente.isBlank()) {
+
+                redirectAttributes.addFlashAttribute(
+                        "error", "Debes ingresar el nombre y teléfono del cliente."
+                );
+
+                return "redirect:/reparacion/nueva";
+            }
+
+            dispositivo.setCliente(null);
+
+            reparacion.setCliente(null);
+            reparacion.setTecnico(usuario);
+            reparacion.setNombreCliente(nombreCliente);
+            reparacion.setTelefonoCliente(telefonoCliente);
+
+        } else {
+
+            dispositivo.setCliente(usuario);
+            reparacion.setCliente(usuario);
+        }
+
+        dispositivoService.guardarDispositivo(dispositivo);
         reparacionService.guardarReparacion(reparacion);
 
         redirectAttributes.addFlashAttribute(
-                "mensaje", "Tu solicitud de reparación fue registrada."
+                "mensaje", "La solicitud de reparación fue registrada correctamente."
         );
+
+        if ("Técnico".equals(rol)) {
+            return "redirect:/reparacion/gestionar";
+        }
 
         return "redirect:/reparacion/mis-reparaciones";
     }
 
-    
     @GetMapping("/reparacion/mis-reparaciones")
     public String misReparaciones(
             HttpSession session,
@@ -143,7 +163,101 @@ public class ReparacionController {
         return "reparacion/mis-reparaciones";
     }
 
-    
+    @GetMapping("/reparacion/gestionar")
+    public String gestionar(HttpSession session, Model model) {
+
+        Integer id = (Integer) session.getAttribute("usuarioId");
+
+        if (id == null) {
+            return "redirect:/login";
+        }
+
+        String rol = (String) session.getAttribute("usuarioRol");
+
+        if (!"Técnico".equals(rol) && !"Administrador".equals(rol)) {
+            return "redirect:/";
+        }
+
+        model.addAttribute(
+                "reparaciones",
+                reparacionService.listarReparaciones()
+        );
+
+        return "reparacion/gestionar";
+    }
+
+    @GetMapping("/reparacion/editar/{id}")
+    public String editar(
+            @PathVariable Integer id,
+            HttpSession session,
+            Model model) {
+
+        Integer usuarioId = (Integer) session.getAttribute("usuarioId");
+
+        if (usuarioId == null) {
+            return "redirect:/login";
+        }
+
+        String rol = (String) session.getAttribute("usuarioRol");
+
+        if (!"Técnico".equals(rol) && !"Administrador".equals(rol)) {
+            return "redirect:/";
+        }
+
+        Reparacion reparacion = reparacionService.buscarReparacion(id);
+
+        if (reparacion == null) {
+            return "redirect:/reparacion/gestionar";
+        }
+
+        model.addAttribute("reparacion", reparacion);
+
+        return "reparacion/editar";
+    }
+
+    @PostMapping("/reparacion/actualizar")
+    public String actualizar(
+            @RequestParam Integer id,
+            @RequestParam String estado,
+            @RequestParam(required = false) String diagnostico,
+            @RequestParam(required = false) String resultadoTecnico,
+            @RequestParam(required = false) Double costo,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+
+        Integer usuarioId = (Integer) session.getAttribute("usuarioId");
+
+        if (usuarioId == null) {
+            return "redirect:/login";
+        }
+
+        String rol = (String) session.getAttribute("usuarioRol");
+
+        if (!"Técnico".equals(rol) && !"Administrador".equals(rol)) {
+            return "redirect:/";
+        }
+
+        Reparacion reparacion = reparacionService.buscarReparacion(id);
+
+        if (reparacion == null) {
+            return "redirect:/reparacion/gestionar";
+        }
+
+        reparacion.setEstado(estado);
+        reparacion.setDiagnostico(diagnostico);
+        reparacion.setResultadoTecnico(resultadoTecnico);
+        reparacion.setCosto(costo);
+
+        reparacionService.guardarReparacion(reparacion);
+
+        redirectAttributes.addFlashAttribute(
+                "mensaje",
+                "La reparación fue actualizada correctamente."
+        );
+
+        return "redirect:/reparacion/gestionar";
+    }
+
     @GetMapping("/reparacion/seguimiento/{id}")
     public String seguimiento(
             @PathVariable Integer id,
@@ -156,8 +270,8 @@ public class ReparacionController {
             return "redirect:/login";
         }
 
-        Reparacion reparacion =
-                reparacionService.buscarReparacion(id);
+        Reparacion reparacion
+                = reparacionService.buscarReparacion(id);
 
         if (reparacion == null
                 || reparacion.getCliente() == null

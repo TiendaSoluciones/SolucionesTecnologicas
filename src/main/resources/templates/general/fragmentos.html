@@ -2,138 +2,153 @@
 <html lang="es"
       xmlns:th="http://www.thymeleaf.org">
 
-<head>
-    <meta charset="UTF-8">
-</head>
+    <head>
+        <meta charset="UTF-8">
+    </head>
 
-<body>
+    <body>
 
-    <nav th:fragment="menu"
-         class="navbar navbar-expand-lg shadow-sm bg-white">
+        <nav th:fragment="menu"
+             class="navbar navbar-expand-lg shadow-sm bg-white">
 
-        <div class="container">
+            <div class="container">
 
-            <a class="navbar-brand fw-bold"
-               style="color: #1455a0;"
-               th:href="@{/}">
+                <a class="navbar-brand fw-bold"
+                   style="color: #1455a0;"
+                   th:href="@{/}">
 
-                Soluciones Tecnológicas
+                    Soluciones Tecnológicas
 
-            </a>
+                </a>
 
-            <button class="navbar-toggler"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#menuPrincipal">
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#menuPrincipal">
 
-                <span class="navbar-toggler-icon"></span>
+                    <span class="navbar-toggler-icon"></span>
 
-            </button>
+                </button>
 
-            <div class="collapse navbar-collapse"
-                 id="menuPrincipal">
+                <div class="collapse navbar-collapse"
+                     id="menuPrincipal">
 
-                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    <ul class="navbar-nav ms-auto align-items-lg-center">
 
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/}">
-                            Inicio
-                        </a>
-                    </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/}">
+                                Inicio
+                            </a>
+                        </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/producto/listado}">
-                            Productos
-                        </a>
-                    </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/producto/listado}">
+                                Productos
+                            </a>
+                        </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/categoria/listado}">
-                            Categorías
-                        </a>
-                    </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/categoria/listado}">
+                                Categorías
+                            </a>
+                        </li>
 
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/servicios}">
-                            Servicios
-                        </a>
-                    </li>
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/servicios}">
+                                Servicios
+                            </a>
+                        </li>
 
-                    <!-- Opciones para usuarios con sesión -->
+                        <!-- Opciones para usuarios con sesión -->
 
-                    <li class="nav-item"
-                        th:if="${session.usuarioId != null}">
+                        <li class="nav-item"
+                            th:if="${session.usuarioId != null}">
 
-                        <a class="nav-link"
-                           th:href="@{/usuario/perfil}">
+                            <a class="nav-link"
+                               th:href="@{/usuario/perfil}">
 
-                            Mi perfil
+                                Mi perfil
 
-                        </a>
+                            </a>
 
-                    </li>
+                        </li>
 
-                    <li class="nav-item"
-                        th:if="${session.usuarioId != null}">
+                        <li class="nav-item"
+                            th:if="${session.usuarioId != null}">
 
-                        <a class="nav-link"
-                           th:href="@{/reparacion/mis-reparaciones}">
+                            <a class="nav-link"
+                               th:href="@{/reparacion/mis-reparaciones}">
 
-                            Mis reparaciones
+                                Mis reparaciones
 
-                        </a>
+                            </a>
 
-                    </li>
+                        </li>
 
-                    <li class="nav-item"
-                        th:if="${session.usuarioId != null}">
+                        <!-- Gestión de reparaciones para técnicos y administradores -->
 
-                        <form th:action="@{/logout}" method="post">
+                        <li class="nav-item"
+                            th:if="${session.usuarioRol == 'Técnico'
+                            or session.usuarioRol == 'Administrador'}">
 
-                            <button type="submit"
-                                    class="btn btn-outline-danger btn-sm ms-lg-2">
+                            <a class="nav-link"
+                               th:href="@{/reparacion/gestionar}">
 
-                                Cerrar sesión
+                                Gestionar reparaciones
 
-                            </button>
+                            </a>
 
-                        </form>
+                        </li>
 
-                    </li>
+                        <li class="nav-item"
+                            th:if="${session.usuarioId != null}">
 
-                    <!-- Opciones para visitantes -->
+                            <form th:action="@{/logout}" method="post">
 
-                    <li class="nav-item"
-                        th:if="${session.usuarioId == null}">
+                                <button type="submit"
+                                        class="btn btn-outline-danger btn-sm ms-lg-2">
 
-                        <a class="nav-link"
-                           th:href="@{/login}">
+                                    Cerrar sesión
 
-                            Iniciar sesión
+                                </button>
 
-                        </a>
+                            </form>
 
-                    </li>
+                        </li>
 
-                    <li class="nav-item"
-                        th:if="${session.usuarioId == null}">
+                        <!-- Opciones para visitantes -->
 
-                        <a class="nav-link"
-                           th:href="@{/registro}">
+                        <li class="nav-item"
+                            th:if="${session.usuarioId == null}">
 
-                            Registrarse
+                            <a class="nav-link"
+                               th:href="@{/login}">
 
-                        </a>
+                                Iniciar sesión
 
-                    </li>
+                            </a>
 
-                </ul>
+                        </li>
+
+                        <li class="nav-item"
+                            th:if="${session.usuarioId == null}">
+
+                            <a class="nav-link"
+                               th:href="@{/registro}">
+
+                                Registrarse
+
+                            </a>
+
+                        </li>
+
+                    </ul>
+
+                </div>
 
             </div>
 
-        </div>
+        </nav>
 
-    </nav>
-
-</body>
+    </body>
 </html>

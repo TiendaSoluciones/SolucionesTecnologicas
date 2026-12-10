@@ -23,6 +23,8 @@ public class Reparacion {
     private Double costo;
     private String estado;
     private LocalDateTime fechaSolicitud;
+    private String nombreCliente;
+    private String telefonoCliente;
 
     @ManyToOne
     @JoinColumn(name = "dispositivo_id")
@@ -118,7 +120,21 @@ public class Reparacion {
     public void setTecnico(Usuario tecnico) {
         this.tecnico = tecnico;
     }
-    
-    
+
+    public String getNombreCliente() {
+        return nombreCliente;
+    }
+
+    public void setNombreCliente(String nombreCliente) {
+        this.nombreCliente = nombreCliente;
+    }
+
+    public String getTelefonoCliente() {
+        return telefonoCliente;
+    }
+
+    public void setTelefonoCliente(String telefonoCliente) {
+        this.telefonoCliente = telefonoCliente;
+    }
 
 }

@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+        <title>Gestionar reparaciones | Soluciones Tecnológicas</title>
+
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+              rel="stylesheet">
+
+        <style>
+            body {
+                background: #f5f7fa;
+                font-family: Arial, sans-serif;
+            }
+
+            .titulo {
+                color: #174477;
+            }
+
+            .tabla-contenedor {
+                background: white;
+                padding: 25px;
+                border-radius: 12px;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            }
+            .bg-orange {
+                background-color: #ea580c !important;
+                color: white;
+            }
+        </style>
+    </head>
+
+    <body>
+
+        <div th:replace="~{general/fragmentos :: menu}"></div>
+
+        <main class="container py-5">
+
+            <div class="mb-4">
+                <h2 class="titulo fw-bold">
+                    Gestionar reparaciones
+                </h2>
+
+                <p class="text-muted">
+                    Consulta y administra las solicitudes de reparación de los clientes.
+                </p>
+            </div>
+
+            <div class="alert alert-success"
+                 th:if="${mensaje}"
+                 th:text="${mensaje}">
+            </div>
+
+            <div class="tabla-contenedor">
+
+                <div class="table-responsive"
+                     th:if="${not #lists.isEmpty(reparaciones)}">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Número</th>
+                                <th>Cliente</th>
+                                <th>Teléfono</th>
+                                <th>Dispositivo</th>
+                                <th>Problema reportado</th>
+                                <th>Fecha</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:each="r : ${reparaciones}">
+
+                                <td th:text="${r.id}"></td>
+
+                                <td>
+                                    <span th:if="${r.cliente != null}"
+                                          th:text="${r.cliente.nombreCompleto}"></span>
+
+                                    <span th:if="${r.cliente == null}"
+                                          th:text="${r.nombreCliente}"></span>
+                                </td>
+
+                                <td>
+                                    <span th:if="${r.cliente != null}"
+                                          th:text="${r.cliente.telefono}"></span>
+
+                                    <span th:if="${r.cliente == null}"
+                                          th:text="${r.telefonoCliente}"></span>
+                                </td>
+
+                                <td>
+                                    <strong th:text="${r.dispositivo.tipoDispositivo}"></strong>
+                                    <br>
+                                    <small class="text-muted"
+                                           th:text="${r.dispositivo.marcaModelo}"></small>
+                                </td>
+
+                                <td th:text="${r.problemaReportado}"></td>
+
+                                <td th:text="${#temporals.format(r.fechaSolicitud, 'dd/MM/yyyy HH:mm')}"></td>
+
+                                <td>
+                                    <span class="badge"
+                                          th:classappend="${r.estado == 'Recibida' ? 'bg-primary' :
+                                          r.estado == 'En revisión' ? 'bg-warning text-dark' :
+                                          r.estado == 'En reparación' ? 'bg-orange' :
+                                          r.estado == 'Reparada' ? 'bg-success' :
+                                          r.estado == 'Entregada' ? 'bg-secondary' :
+                                          'bg-dark'}"
+                                          th:text="${r.estado}">
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <a th:href="@{/reparacion/editar/{id}(id=${r.id})}"
+                                       class="btn btn-outline-primary btn-sm">
+                                        Administrar
+                                    </a>
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="text-center py-5"
+                     th:if="${#lists.isEmpty(reparaciones)}">
+
+                    <h4 class="text-secondary">
+                        Todavía no hay reparaciones registradas.
+                    </h4>
+
+                    <p class="text-muted">
+                        Cuando se registre una solicitud aparecerá aquí.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </body>
+</html>
