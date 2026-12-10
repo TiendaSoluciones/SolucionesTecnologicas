@@ -20,4 +20,25 @@ public interface ProductoRepository extends JpaRepository<Producto, Integer> {
 
     //Buscar productos inactivos por nombre
     List<Producto> findByActivoFalseAndNombreContainingIgnoreCase(String nombre);
+
+    // Buscar productos por categoría
+    List<Producto> findByCategoriaId(Integer idCategoria);
+
+    // Productos activos de una categoría
+    List<Producto> findByCategoriaIdAndActivoTrue(Integer idCategoria);
+
+// Productos inactivos de una categoría
+    List<Producto> findByCategoriaIdAndActivoFalse(Integer idCategoria);
+
+// Buscar productos por nombre dentro de una categoría
+    List<Producto> findByCategoriaIdAndNombreContainingIgnoreCase(
+            Integer idCategoria, String nombre);
+
+// Buscar activos por nombre dentro de una categoría
+    List<Producto> findByCategoriaIdAndActivoTrueAndNombreContainingIgnoreCase(
+            Integer idCategoria, String nombre);
+
+// Buscar inactivos por nombre dentro de una categoría
+    List<Producto> findByCategoriaIdAndActivoFalseAndNombreContainingIgnoreCase(
+            Integer idCategoria, String nombre);
 }

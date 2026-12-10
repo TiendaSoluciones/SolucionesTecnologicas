@@ -133,6 +133,7 @@ public class ProductoController {
     @GetMapping("/producto/nuevo")
     public String nuevo(
             Producto producto,
+            @RequestParam(required = false) Integer categoriaId,
             Model model,
             HttpSession session) {
 
@@ -143,6 +144,7 @@ public class ProductoController {
         }
 
         model.addAttribute("categorias", categoriaService.listarCategorias());
+        model.addAttribute("categoriaId", categoriaId);
 
         return "producto/modifica";
     }
@@ -150,6 +152,7 @@ public class ProductoController {
     @PostMapping("/producto/guardar")
     public String guardar(
             Producto producto,
+            @RequestParam(required = false) Integer categoriaId,
             HttpSession session) {
 
         String acceso = validarAcceso(session);
@@ -160,12 +163,17 @@ public class ProductoController {
 
         productoService.guardarProducto(producto);
 
+        if (categoriaId != null) {
+            return "redirect:/categoria/productos/" + categoriaId;
+        }
+
         return "redirect:/producto/listado";
     }
 
     @GetMapping("/producto/modificar/{id}")
     public String modificar(
             @PathVariable Integer id,
+            @RequestParam(required = false) Integer categoriaId,
             Model model,
             HttpSession session) {
 
@@ -183,6 +191,7 @@ public class ProductoController {
 
         model.addAttribute("producto", producto);
         model.addAttribute("categorias", categoriaService.listarCategorias());
+        model.addAttribute("categoriaId", categoriaId);
 
         return "producto/modifica";
     }
@@ -190,6 +199,7 @@ public class ProductoController {
     @GetMapping("/producto/eliminar/{id}")
     public String eliminar(
             @PathVariable Integer id,
+            @RequestParam(required = false) Integer categoriaId,
             HttpSession session) {
 
         String acceso = validarAcceso(session);
@@ -199,6 +209,10 @@ public class ProductoController {
         }
 
         productoService.eliminarProducto(id);
+
+        if (categoriaId != null) {
+            return "redirect:/categoria/productos/" + categoriaId;
+        }
 
         return "redirect:/producto/listado";
     }
