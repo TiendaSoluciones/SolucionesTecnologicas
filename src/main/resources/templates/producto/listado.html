@@ -124,8 +124,8 @@
                 Descubre nuestros productos tecnológicos.
             </p>
 
-            <!-- Buscador -->
-            <form th:action="${categoriaSeleccionada != null} ? @{/categoria/productos/{id}(id=${categoriaSeleccionada.id})} : @{/producto/listado}"
+            <!-- Buscador (conserva los filtros aplicados) -->
+            <form th:action="@{/producto/listado}"
                   method="get"
                   class="d-flex gap-2">
 
@@ -135,24 +135,19 @@
                        th:placeholder="#{catalogo.buscar.placeholder}"
                        th:value="${busqueda}">
 
-                <input type="hidden"
-                       name="estado"
-                       th:value="${estado}">
+                <input type="hidden" name="estado" th:value="${estado}">
+                <input type="hidden" name="categoriaId" th:value="${categoriaId}">
+                <input type="hidden" name="precioMin" th:value="${precioMin}">
+                <input type="hidden" name="precioMax" th:value="${precioMax}">
+                <input type="hidden" name="disponibilidad" th:value="${disponibilidad}">
+                <input type="hidden" name="orden" th:value="${orden}">
 
                 <button type="submit" class="btn btn-primary px-4">
                     <i class="fa-solid fa-magnifying-glass"></i>
                     <span th:text="#{catalogo.buscar}">Buscar</span>
                 </button>
 
-                <a th:if="${categoriaSeleccionada != null}"
-                   th:href="@{/categoria/productos/{id}(id=${categoriaSeleccionada.id})}"
-                   class="btn btn-outline-light"
-                   th:text="#{catalogo.limpiar}">
-                    Limpiar
-                </a>
-
-                <a th:unless="${categoriaSeleccionada != null}"
-                   th:href="@{/producto/listado}"
+                <a th:href="@{/producto/listado}"
                    class="btn btn-outline-light"
                    th:text="#{catalogo.limpiar}">
                     Limpiar
@@ -195,6 +190,12 @@
                     0 productos
                 </span>
 
+                <span th:if="${filtrosActivos}"
+                      class="badge bg-warning text-dark fs-6">
+                    <i class="fa-solid fa-filter me-1"></i>
+                    <span th:text="#{catalogo.filtros.aplicados}">Filtros aplicados</span>
+                </span>
+
                 <a th:if="${esAdministrador}"
                    th:href="@{/producto/nuevo(categoriaId=${categoriaSeleccionada != null ? categoriaSeleccionada.id : null})}"
                    class="btn btn-producto">
@@ -207,13 +208,12 @@
 
         </div>
 
-        <!-- Filtros exclusivos de administración -->
-        <div th:if="${esAdministrador}"
-             class="card shadow-sm border-0 mb-4">
+        <!-- Filtros del catálogo -->
+        <div class="card shadow-sm border-0 mb-4">
 
             <div class="card-body">
 
-                <form th:action="${categoriaSeleccionada != null} ? @{/categoria/productos/{id}(id=${categoriaSeleccionada.id})} : @{/producto/listado}"
+                <form th:action="@{/producto/listado}"
                       method="get"
                       class="row align-items-end g-3">
 
@@ -221,65 +221,182 @@
                            name="busqueda"
                            th:value="${busqueda}">
 
-                    <div class="col-md-6">
+                    <!-- Categoría -->
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <label for="categoriaId"
+                               class="form-label fw-bold"
+                               th:text="#{catalogo.filtrar.categoria}">
+                            Categoría
+                        </label>
+                        <select name="categoriaId"
+                                id="categoriaId"
+                                class="form-select">
+                            <option value=""
+                                    th:text="#{catalogo.todas.categorias}">
+                                Todas las categorías
+                            </option>
+                            <option th:each="c : ${categorias}"
+                                    th:value="${c.id}"
+                                    th:text="${c.nombre}"
+                                    th:selected="${categoriaId != null and categoriaId == c.id}">
+                                Categoría
+                            </option>
+                        </select>
+                    </div>
 
+                    <!-- Rango de precio -->
+                    <div class="col-6 col-md-3 col-lg-2">
+                        <label for="precioMin"
+                               class="form-label fw-bold"
+                               th:text="#{catalogo.precio.min}">
+                            Precio mínimo
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">₡</span>
+                            <input type="number"
+                                   name="precioMin"
+                                   id="precioMin"
+                                   class="form-control"
+                                   min="0"
+                                   step="any"
+                                   placeholder="0"
+                                   th:value="${precioMin}">
+                        </div>
+                    </div>
+
+                    <div class="col-6 col-md-3 col-lg-2">
+                        <label for="precioMax"
+                               class="form-label fw-bold"
+                               th:text="#{catalogo.precio.max}">
+                            Precio máximo
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">₡</span>
+                            <input type="number"
+                                   name="precioMax"
+                                   id="precioMax"
+                                   class="form-control"
+                                   min="0"
+                                   step="any"
+                                   th:value="${precioMax}">
+                        </div>
+                    </div>
+
+                    <!-- Disponibilidad -->
+                    <div class="col-12 col-md-6 col-lg-2">
+                        <label for="disponibilidad"
+                               class="form-label fw-bold"
+                               th:text="#{catalogo.filtrar.disponibilidad}">
+                            Disponibilidad
+                        </label>
+                        <select name="disponibilidad"
+                                id="disponibilidad"
+                                class="form-select">
+                            <option value="todos"
+                                    th:selected="${disponibilidad == 'todos'}"
+                                    th:text="#{catalogo.disponibilidad.todos}">
+                                Todos
+                            </option>
+                            <option value="disponibles"
+                                    th:selected="${disponibilidad == 'disponibles'}"
+                                    th:text="#{catalogo.disponibilidad.disponibles}">
+                                En stock
+                            </option>
+                            <option value="agotados"
+                                    th:selected="${disponibilidad == 'agotados'}"
+                                    th:text="#{catalogo.disponibilidad.agotados}">
+                                Agotados
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- Ordenar -->
+                    <div class="col-12 col-md-6 col-lg-3">
+                        <label for="orden"
+                               class="form-label fw-bold"
+                               th:text="#{catalogo.ordenar}">
+                            Ordenar por
+                        </label>
+                        <select name="orden"
+                                id="orden"
+                                class="form-select">
+                            <option value="recientes"
+                                    th:selected="${orden == 'recientes'}"
+                                    th:text="#{catalogo.orden.recientes}">
+                                Más recientes
+                            </option>
+                            <option value="precio_asc"
+                                    th:selected="${orden == 'precio_asc'}"
+                                    th:text="#{catalogo.orden.precio.asc}">
+                                Precio: menor a mayor
+                            </option>
+                            <option value="precio_desc"
+                                    th:selected="${orden == 'precio_desc'}"
+                                    th:text="#{catalogo.orden.precio.desc}">
+                                Precio: mayor a menor
+                            </option>
+                            <option value="nombre_asc"
+                                    th:selected="${orden == 'nombre_asc'}"
+                                    th:text="#{catalogo.orden.nombre.asc}">
+                                Nombre: A-Z
+                            </option>
+                            <option value="nombre_desc"
+                                    th:selected="${orden == 'nombre_desc'}"
+                                    th:text="#{catalogo.orden.nombre.desc}">
+                                Nombre: Z-A
+                            </option>
+                            <option value="existencia_desc"
+                                    th:if="${esAdministrador}"
+                                    th:selected="${orden == 'existencia_desc'}"
+                                    th:text="#{catalogo.orden.existencia}">
+                                Mayor existencia
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- Estado (solo administración) -->
+                    <div class="col-12 col-md-6 col-lg-3"
+                         th:if="${esAdministrador}">
                         <label for="estado"
                                class="form-label fw-bold"
                                th:text="#{catalogo.filtrar.estado}">
                             Filtrar por estado
                         </label>
-
                         <select name="estado"
                                 id="estado"
                                 class="form-select">
-
                             <option value="todos"
                                     th:selected="${estado == 'todos'}"
                                     th:text="#{catalogo.todos}">
                                 Todos los productos
                             </option>
-
                             <option value="activos"
                                     th:selected="${estado == 'activos'}"
                                     th:text="#{catalogo.activos}">
                                 Productos activos
                             </option>
-
                             <option value="inactivos"
                                     th:selected="${estado == 'inactivos'}"
                                     th:text="#{catalogo.inactivos}">
                                 Productos inactivos
                             </option>
-
                         </select>
-
                     </div>
 
-                    <div class="col-md-3">
+                    <div class="col-6 col-lg-2 ms-lg-auto">
                         <button type="submit"
                                 class="btn btn-primary w-100">
-
                             <i class="fa-solid fa-filter me-2"></i>
                             <span th:text="#{catalogo.aplicar.filtro}">Aplicar filtro</span>
                         </button>
                     </div>
 
-                    <div class="col-md-3">
-
-                        <a th:if="${categoriaSeleccionada != null}"
-                           th:href="@{/categoria/productos/{id}(id=${categoriaSeleccionada.id})}"
-                           class="btn btn-outline-secondary w-100"
-                           th:text="#{catalogo.ver.todos}">
-                            Ver todos
+                    <div class="col-6 col-lg-2">
+                        <a th:href="@{/producto/listado}"
+                           class="btn btn-outline-secondary w-100">
+                            <i class="fa-solid fa-xmark me-2"></i>
+                            <span th:text="#{catalogo.limpiar.filtros}">Limpiar filtros</span>
                         </a>
-
-                        <a th:unless="${categoriaSeleccionada != null}"
-                           th:href="@{/producto/listado}"
-                           class="btn btn-outline-secondary w-100"
-                           th:text="#{catalogo.ver.todos}">
-                            Ver todos
-                        </a>
-
                     </div>
 
                 </form>
@@ -390,6 +507,10 @@
                                        name="idProducto"
                                        th:value="${p.id}">
 
+                                <input type="hidden"
+                                       name="returnUrl"
+                                       th:value="${categoriaSeleccionada != null ? '/categoria/productos/' + categoriaSeleccionada.id : '/producto/listado'}">
+
                                 <button type="submit"
                                         class="btn btn-producto w-100">
 
@@ -416,35 +537,8 @@
                                 <a th:href="@{/producto/modificar/{id}(id=${p.id}, categoriaId=${categoriaSeleccionada != null ? categoriaSeleccionada.id : null})}"
                                    class="btn btn-outline-primary">
 
-                                <!-- Carrito: únicamente productos activos con existencia -->
-                                <form th:if="${p.activo and p.existencia > 0}"
-                                      th:action="@{/carrito/agregar}"
-                                      method="post"
-                                      class="mb-2">
-
-                                    <input type="hidden"
-                                           name="idProducto"
-                                           th:value="${p.id}">
-
-                                    <input type="hidden"
-                                           name="returnUrl"
-                                           th:value="${categoriaSeleccionada != null ? '/categoria/productos/' + categoriaSeleccionada.id : '/producto/listado'}">
-
-                                    <button type="submit"
-                                            class="btn btn-producto w-100">
-                                        <i class="fa-solid fa-cart-plus me-2"></i>
-                                        Agregar al carrito
-                                    </button>
-
-                                </form>
-
-                                <!-- Detalles -->
-                                <a th:if="${p.activo or esAdministrador}"
-                                   th:href="@{/producto/detalle/{id}(id=${p.id})}"
-                                   class="btn btn-outline-primary w-100 mb-2">
-
-                                    <i class="fa-solid fa-eye me-2"></i>
-                                    Ver detalles
+                                    <i class="fa-solid fa-pen-to-square me-2"></i>
+                                    <span th:text="#{catalogo.modificar}">Modificar</span>
 
                                 </a>
 
