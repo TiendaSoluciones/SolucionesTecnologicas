@@ -97,9 +97,23 @@
 
     <div th:replace="~{general/fragmentos :: menu}"></div>
 
-    <!-- Encabezado -->
-    <section class="catalogo-header text-center">
-        <div class="container">
+        <div class="container mt-3" th:if="${mensajeCarrito != null}">
+            <div class="alert alert-success alert-dismissible fade show mb-0" role="alert">
+                <i class="fa-solid fa-circle-check me-2"></i>
+                <span th:text="${mensajeCarrito}">Producto agregado al carrito correctamente.</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        </div>
+        <div class="container mt-3" th:if="${errorCarrito != null}">
+            <div class="alert alert-warning alert-dismissible fade show mb-0" role="alert">
+                <span th:text="${errorCarrito}">El producto ya no está disponible.</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        </div>
+
+        <!-- Encabezado -->
+        <section class="catalogo-header text-center">
+            <div class="container">
 
             <h1 class="fw-bold"
                 th:text="${categoriaSeleccionada != null ? categoriaSeleccionada.nombre : #messages.msg('catalogo.encabezado')}">
@@ -402,8 +416,35 @@
                                 <a th:href="@{/producto/modificar/{id}(id=${p.id}, categoriaId=${categoriaSeleccionada != null ? categoriaSeleccionada.id : null})}"
                                    class="btn btn-outline-primary">
 
-                                    <i class="fa-solid fa-pen-to-square me-2"></i>
-                                    <span th:text="#{catalogo.modificar}">Modificar</span>
+                                <!-- Carrito: únicamente productos activos con existencia -->
+                                <form th:if="${p.activo and p.existencia > 0}"
+                                      th:action="@{/carrito/agregar}"
+                                      method="post"
+                                      class="mb-2">
+
+                                    <input type="hidden"
+                                           name="idProducto"
+                                           th:value="${p.id}">
+
+                                    <input type="hidden"
+                                           name="returnUrl"
+                                           th:value="${categoriaSeleccionada != null ? '/categoria/productos/' + categoriaSeleccionada.id : '/producto/listado'}">
+
+                                    <button type="submit"
+                                            class="btn btn-producto w-100">
+                                        <i class="fa-solid fa-cart-plus me-2"></i>
+                                        Agregar al carrito
+                                    </button>
+
+                                </form>
+
+                                <!-- Detalles -->
+                                <a th:if="${p.activo or esAdministrador}"
+                                   th:href="@{/producto/detalle/{id}(id=${p.id})}"
+                                   class="btn btn-outline-primary w-100 mb-2">
+
+                                    <i class="fa-solid fa-eye me-2"></i>
+                                    Ver detalles
 
                                 </a>
 

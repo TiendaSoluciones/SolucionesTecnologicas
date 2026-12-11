@@ -15,37 +15,45 @@
               rel="stylesheet">
     </head>
 
-    <body class="bg-light">
+    <body style="background-color: #f5f7fa; font-family: Arial, sans-serif;">
 
-        <!-- Menú general con selector de idioma -->
-        <div th:replace="~{general/fragmentos :: menu}"></div>
+        <nav class="navbar navbar-expand-lg bg-white shadow-sm border-bottom">
+            <div class="container">
+                <a class="navbar-brand fw-bold" style="color: #1455a0;" th:href="@{/}">
+                    Soluciones Tecnológicas
+                </a>
+
+                <a class="btn btn-outline-primary" th:href="@{/carrito/listado}">
+                    Volver al carrito
+                </a>
+            </div>
+        </nav>
 
         <main class="container py-5">
 
-            <h2 class="mb-4" th:text="#{pedido.listado.encabezado}">
-                Mis pedidos
-            </h2>
+            <h2 class="mb-4 fw-bold" style="color: #173f70;">Mis pedidos</h2>
 
             <div class="alert alert-success"
                  th:if="${mensaje}"
                  th:text="${mensaje}">
             </div>
 
-            <div class="alert alert-info"
-                 th:if="${#lists.isEmpty(pedidos)}"
-                 th:text="#{pedido.listado.vacio}">
+            <div class="alert alert-warning" th:if="${advertenciaCorreo}"
+                 th:text="${advertenciaCorreo}">
+            </div>
+
+            <div class="alert alert-info" th:if="${#lists.isEmpty(pedidos)}">
                 Todavía no hay pedidos registrados.
             </div>
 
-            <div class="card shadow-sm"
-                 th:unless="${#lists.isEmpty(pedidos)}">
+            <div class="card shadow-sm border-0" th:unless="${#lists.isEmpty(pedidos)}">
 
                 <div class="card-body">
 
                     <div class="table-responsive">
                         <table class="table table-hover align-middle">
 
-                            <thead class="table-dark">
+                            <thead class="table-primary">
                                 <tr>
                                     <th th:text="#{pedido.numero}">Número de pedido</th>
                                     <th th:text="#{pedido.fecha}">Fecha</th>
@@ -74,9 +82,8 @@
                                     </td>
 
                                     <td>
-                                        <a class="btn btn-primary btn-sm"
-                                           th:href="@{/pedido/detalle/{id}(id=${pedido.id})}"
-                                           th:text="#{pedido.ver.detalle}">
+                                        <a class="btn btn-primary btn-sm" style="background-color: #1976d2; border-color: #1976d2;"
+                                           th:href="@{/pedido/detalle/{id}(id=${pedido.id})}">
                                             Ver detalle
                                         </a>
                                     </td>
@@ -91,9 +98,7 @@
             </div>
 
             <div class="mt-4">
-                <a class="btn btn-secondary"
-                   th:href="@{/producto/listado}"
-                   th:text="#{pedido.seguir.comprando}">
+                <a class="btn btn-primary" style="background-color: #1976d2; border-color: #1976d2;" th:href="@{/producto/listado}">
                     Seguir comprando
                 </a>
             </div>

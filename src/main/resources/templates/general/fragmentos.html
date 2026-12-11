@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es"
       xmlns:th="http://www.thymeleaf.org">
@@ -13,18 +14,21 @@
 
             <div class="container">
 
-                <a class="navbar-brand fw-bold"
+                <!-- Marca -->
+                <a class="navbar-brand fw-bold text-nowrap"
                    style="color: #1455a0;"
                    th:href="@{/}">
-
                     Soluciones Tecnológicas
-
                 </a>
 
+                <!-- Botón móvil -->
                 <button class="navbar-toggler"
                         type="button"
                         data-bs-toggle="collapse"
-                        data-bs-target="#menuPrincipal">
+                        data-bs-target="#menuPrincipal"
+                        aria-controls="menuPrincipal"
+                        aria-expanded="false"
+                        aria-label="Mostrar menú">
 
                     <span class="navbar-toggler-icon"></span>
 
@@ -33,10 +37,10 @@
                 <div class="collapse navbar-collapse"
                      id="menuPrincipal">
 
-                    <ul class="navbar-nav ms-auto align-items-lg-center">
+                    <ul class="navbar-nav ms-auto align-items-lg-center flex-nowrap">
 
                         <li class="nav-item">
-                            <a class="nav-link"
+                            <a class="nav-link text-nowrap"
                                th:href="@{/}"
                                th:text="#{menu.inicio}">
                                 Inicio
@@ -44,7 +48,7 @@
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link"
+                            <a class="nav-link text-nowrap"
                                th:href="@{/producto/listado}"
                                th:text="#{menu.productos}">
                                 Productos
@@ -52,7 +56,7 @@
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link"
+                            <a class="nav-link text-nowrap"
                                th:href="@{/categoria/listado}"
                                th:text="#{menu.categorias}">
                                 Categorías
@@ -60,17 +64,68 @@
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link"
+                            <a class="nav-link text-nowrap"
                                th:href="@{/servicios}"
                                th:text="#{menu.servicios}">
                                 Servicios
                             </a>
                         </li>
 
+                        <li class="nav-item dropdown"
+                            th:if="${session.usuarioId != null}">
+
+                            <a class="nav-link dropdown-toggle text-nowrap"
+                               href="#"
+                               role="button"
+                               data-bs-toggle="dropdown"
+                               aria-expanded="false">
+
+                                Personal
+
+                            </a>
+
+                            <ul class="dropdown-menu">
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/reparacion/mis-reparaciones}">
+
+                                        <i class="fa-solid fa-screwdriver-wrench me-2"></i>
+                                        Mis reparaciones
+
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       th:href="@{/pedido/listado}">
+
+                                        <i class="fa-solid fa-box-open me-2"></i>
+                                        Mis pedidos
+
+                                    </a>
+                                </li>
+
+                            </ul>
+
+                        </li>
+
+                        <li class="nav-item"
+                            th:if="${session.usuarioRol == 'Técnico'
+                            or session.usuarioRol == 'Administrador'}">
+
+                            <a class="nav-link text-nowrap"
+                               th:href="@{/reparacion/gestionar}"
+                               th:text="#{menu.gestionar}">
+                                Gestionar reparaciones
+                            </a>
+
+                        </li>
+
                         <li class="nav-item"
                             th:if="${session.usuarioId != null}">
 
-                            <a class="nav-link d-flex align-items-center gap-2"
+                            <a class="nav-link d-flex align-items-center gap-2 text-nowrap"
                                th:href="@{/usuario/perfil}">
 
                                 <img th:if="${session.usuarioFoto != null and !session.usuarioFoto.isEmpty()}"
@@ -82,7 +137,9 @@
                                 <span th:unless="${session.usuarioFoto != null and !session.usuarioFoto.isEmpty()}"
                                       class="rounded-circle bg-light text-primary d-flex align-items-center justify-content-center"
                                       style="width: 35px; height: 35px;">
+
                                     <i class="fa-solid fa-user"></i>
+
                                 </span>
 
                                 <span th:text="#{menu.perfil}">
@@ -96,35 +153,11 @@
                         <li class="nav-item"
                             th:if="${session.usuarioId != null}">
 
-                            <a class="nav-link"
-                               th:href="@{/reparacion/mis-reparaciones}"
-                               th:text="#{menu.reparaciones}">
-                                Mis reparaciones
-                            </a>
-
-                        </li>
-
-
-
-                        <li class="nav-item"
-                            th:if="${session.usuarioRol == 'Técnico'
-                            or session.usuarioRol == 'Administrador'}">
-
-                            <a class="nav-link"
-                               th:href="@{/reparacion/gestionar}"
-                               th:text="#{menu.gestionar}">
-                                Gestionar reparaciones
-                            </a>
-
-                        </li>
-
-                        <li class="nav-item"
-                            th:if="${session.usuarioId != null}">
-
-                            <form th:action="@{/logout}" method="post">
+                            <form th:action="@{/logout}"
+                                  method="post">
 
                                 <button type="submit"
-                                        class="btn btn-outline-danger btn-sm ms-lg-2"
+                                        class="btn btn-outline-danger btn-sm ms-lg-2 text-nowrap"
                                         th:text="#{menu.logout}">
 
                                     Cerrar sesión
@@ -135,11 +168,10 @@
 
                         </li>
 
-
                         <li class="nav-item"
                             th:if="${session.usuarioId == null}">
 
-                            <a class="nav-link"
+                            <a class="nav-link text-nowrap"
                                th:href="@{/login}"
                                th:text="#{menu.login}">
 
@@ -152,7 +184,7 @@
                         <li class="nav-item"
                             th:if="${session.usuarioId == null}">
 
-                            <a class="nav-link"
+                            <a class="nav-link text-nowrap"
                                th:href="@{/registro}"
                                th:text="#{menu.registro}">
 
@@ -162,13 +194,13 @@
 
                         </li>
 
-
                         <li class="nav-item dropdown ms-lg-2">
 
-                            <a class="nav-link dropdown-toggle"
+                            <a class="nav-link dropdown-toggle text-nowrap"
                                href="#"
                                role="button"
-                               data-bs-toggle="dropdown">
+                               data-bs-toggle="dropdown"
+                               aria-expanded="false">
 
                                 🌐 <span th:text="#{menu.idioma}">Idioma</span>
 
@@ -194,11 +226,52 @@
 
                         </li>
 
+                        <li class="nav-item ms-lg-2"
+                            th:if="${session.usuarioId != null}">
+
+                            <a th:href="@{/carrito/listado}"
+                               class="btn btn-primary btn-sm fw-semibold carrito-menu text-nowrap">
+
+                                <i class="fa-solid fa-cart-shopping me-1"></i>
+
+                                Ver carrito
+
+                                <span class="ms-1"
+                                      th:text="|₡${#numbers.formatDecimal(totalCarritoMenu, 1, 'COMMA', 2, 'POINT')}|">
+
+                                    ₡0,00
+
+                                </span>
+
+                            </a>
+
+                        </li>
+
                     </ul>
 
                 </div>
 
             </div>
+
+            <style>
+                .carrito-menu {
+                    white-space: nowrap;
+                }
+
+                @media (max-width: 991.98px) {
+
+                    .navbar-nav {
+                        align-items: stretch !important;
+                    }
+
+                    .carrito-menu {
+                        display: inline-block;
+                        margin-top: 0.5rem;
+                        margin-bottom: 0.5rem;
+                    }
+
+                }
+            </style>
 
         </nav>
 

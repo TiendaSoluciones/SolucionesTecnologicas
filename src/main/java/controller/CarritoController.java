@@ -9,6 +9,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import service.CarritoService;
 import service.ProductoService;
 
@@ -51,7 +52,9 @@ public class CarritoController {
     @PostMapping("/carrito/agregar")
     public String agregar(
             @RequestParam Integer idProducto,
-            HttpSession session) {
+            @RequestParam(required = false, defaultValue = "/producto/listado") String returnUrl,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
 
         Integer usuarioId = (Integer) session.getAttribute("usuarioId");
 
@@ -65,9 +68,19 @@ public class CarritoController {
                 && producto.getExistencia() > 0) {
 
             carritoService.agregarProducto(usuarioId, producto);
+            redirectAttributes.addFlashAttribute(
+                    "mensajeCarrito", "Producto agregado al carrito correctamente.");
+        } else {
+            redirectAttributes.addFlashAttribute(
+                    "errorCarrito", "El producto ya no está disponible.");
         }
 
-        return "redirect:/carrito/listado";
+        if (returnUrl == null || !returnUrl.startsWith("/")
+                || returnUrl.startsWith("//") || returnUrl.contains("\\")) {
+            returnUrl = "/producto/listado";
+        }
+
+        return "redirect:" + returnUrl;
     }
 
     @PostMapping("/carrito/eliminar")
