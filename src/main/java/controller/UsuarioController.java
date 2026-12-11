@@ -122,6 +122,10 @@ public class UsuarioController {
                 "usuarioRol", usuario.getRol().getNombre()
         );
 
+        session.setAttribute(
+                "usuarioFoto", usuario.getRutaImagen()
+        );
+
         return "redirect:/usuario/perfil";
     }
 
@@ -187,6 +191,10 @@ public class UsuarioController {
         usuario.setTelefono(datos.getTelefono());
 
         usuarioService.guardarUsuario(usuario);
+
+        session.setAttribute(
+                "usuarioFoto", usuario.getRutaImagen()
+        );
 
         session.setAttribute(
                 "usuarioNombre", usuario.getNombreCompleto()

@@ -38,6 +38,27 @@
             background-color: #123c70;
             color: white;
         }
+
+        .foto-perfil {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid #e8f0fe;
+        }
+
+        .foto-vacia {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background-color: #e8f0fe;
+            color: #1455a0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            margin: auto;
+        }
     </style>
 </head>
 
@@ -66,6 +87,55 @@
                  th:if="${error}"
                  th:text="${error}">
             </div>
+
+            <div class="text-center mb-4">
+
+                <img th:if="${usuario.rutaImagen != null and !usuario.rutaImagen.isEmpty()}"
+                     th:src="@{${usuario.rutaImagen}}"
+                     alt="Foto de perfil"
+                     class="foto-perfil">
+
+                <div th:unless="${usuario.rutaImagen != null and !usuario.rutaImagen.isEmpty()}"
+                     class="foto-vacia">
+                    <span>👤</span>
+                </div>
+
+                <h5 class="mt-3 fw-bold"
+                    th:text="${usuario.nombreCompleto}">
+                    Nombre del usuario
+                </h5>
+
+                <p class="text-muted small">
+                    Fotografía de perfil
+                </p>
+
+            </div>
+
+            <form th:action="@{/usuario/perfil/foto}"
+                  method="post"
+                  enctype="multipart/form-data"
+                  class="mb-4">
+
+                <label class="form-label fw-semibold">
+                    Cambiar fotografía
+                </label>
+
+                <input type="file"
+                       name="imagen"
+                       class="form-control mb-3"
+                       accept=".jpg,.jpeg,.png,.webp"
+                       required>
+
+                <button type="submit"
+                        class="btn btn-outline-primary">
+                    Actualizar fotografía
+                </button>
+
+            </form>
+
+            <hr class="my-4">
+
+            <!-- Información personal -->
 
             <form th:action="@{/usuario/perfil/guardar}"
                   th:object="${usuario}"
@@ -114,16 +184,12 @@
 
                     <a th:href="@{/}"
                        class="btn btn-outline-secondary">
-
                         Volver al inicio
-
                     </a>
 
                     <button type="submit"
                             class="btn btn-principal">
-
                         Guardar cambios
-
                     </button>
 
                 </div>
@@ -137,16 +203,12 @@
 
                 <a th:href="@{/reparacion/mis-reparaciones}"
                    class="btn btn-outline-primary">
-
                     Mis reparaciones
-
                 </a>
 
                 <a th:href="@{/reparacion/nueva}"
                    class="btn btn-outline-success">
-
                     Solicitar reparación
-
                 </a>
 
             </div>
