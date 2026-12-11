@@ -5,7 +5,7 @@
     <head th:fragment="head">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Mi carrito</title>
+        <title th:text="#{carrito.titulo}">Mi carrito</title>
 
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
               rel="stylesheet">
@@ -15,16 +15,18 @@
 
     <body>
 
-        <section th:fragment="listado" class="container py-5">
+        <section th:fragment="listado"
+                 class="container py-5"
+                 th:lang="${#locale.language}">
 
             <h2 class="mb-4">
                 <i class="fas fa-shopping-cart"></i>
-                Mi carrito de compras
+                <span th:text="#{carrito.encabezado}">Mi carrito de compras</span>
             </h2>
 
             <div class="row">
 
-                <!-- productos del carrito -->
+                <!-- Productos del carrito -->
                 <div class="col-md-8">
 
                     <div class="card shadow-sm mb-4">
@@ -36,14 +38,16 @@
 
                                 <i class="fas fa-shopping-basket fa-3x text-secondary mb-3"></i>
 
-                                <h4>Tu carrito está vacío</h4>
+                                <h4 th:text="#{carrito.vacio}">Tu carrito está vacío</h4>
 
-                                <p class="text-muted">
+                                <p class="text-muted"
+                                   th:text="#{carrito.vacio.descripcion}">
                                     Todavía no has agregado productos.
                                 </p>
 
                                 <a th:href="@{/}"
-                                   class="btn btn-primary">
+                                   class="btn btn-primary"
+                                   th:text="#{carrito.seguir.comprando}">
                                     Seguir comprando
                                 </a>
 
@@ -57,11 +61,11 @@
 
                                         <thead>
                                             <tr>
-                                                <th>Producto</th>
-                                                <th>Precio</th>
-                                                <th>Cantidad</th>
-                                                <th>Subtotal</th>
-                                                <th>Acciones</th>
+                                                <th th:text="#{carrito.producto}">Producto</th>
+                                                <th th:text="#{carrito.precio}">Precio</th>
+                                                <th th:text="#{carrito.cantidad}">Cantidad</th>
+                                                <th th:text="#{carrito.subtotal}">Subtotal</th>
+                                                <th th:text="#{carrito.acciones}">Acciones</th>
                                             </tr>
                                         </thead>
 
@@ -91,7 +95,7 @@
                                                     <form th:action="@{/carrito/actualizar}"
                                                           method="post"
                                                           class="d-flex gap-2">
-                                                        
+
                                                         <input type="hidden"
                                                                name="idProducto"
                                                                th:value="${item.producto.id}">
@@ -104,7 +108,8 @@
                                                                style="width: 75px;">
 
                                                         <button type="submit"
-                                                                class="btn btn-outline-primary btn-sm">
+                                                                class="btn btn-outline-primary btn-sm"
+                                                                th:title="#{carrito.actualizar}">
                                                             <i class="fas fa-sync-alt"></i>
                                                         </button>
 
@@ -126,7 +131,8 @@
                                                                th:value="${item.producto.id}">
 
                                                         <button type="submit"
-                                                                class="btn btn-danger btn-sm">
+                                                                class="btn btn-danger btn-sm"
+                                                                th:title="#{carrito.eliminar}">
                                                             <i class="fas fa-trash"></i>
                                                         </button>
 
@@ -150,26 +156,28 @@
 
                 </div>
 
-                <!-- resumen de compra -->
+                <!-- Resumen de compra -->
                 <div class="col-md-4">
 
                     <div class="card shadow-sm">
 
                         <div class="card-header bg-primary text-white">
-                            <h5 class="mb-0">Resumen de compra</h5>
+                            <h5 class="mb-0" th:text="#{carrito.resumen}">
+                                Resumen de compra
+                            </h5>
                         </div>
 
                         <div class="card-body">
 
                             <p class="d-flex justify-content-between">
-                                <span>Productos:</span>
+                                <span th:text="#{carrito.productos}">Productos:</span>
                                 <strong th:text="${cantidadProductos}"></strong>
                             </p>
 
                             <hr>
 
                             <div class="d-flex justify-content-between mb-3">
-                                <h5>Total:</h5>
+                                <h5 th:text="#{carrito.total}">Total:</h5>
 
                                 <h5 class="text-primary">
                                     ₡<span th:text="${#numbers.formatDecimal(total, 1, 'COMMA', 2, 'POINT')}"></span>
@@ -179,7 +187,9 @@
                             <form th:action="@{/pedido/finalizar}" method="post">
 
                                 <div class="mb-3">
-                                    <label for="correo" class="form-label">
+                                    <label for="correo"
+                                           class="form-label"
+                                           th:text="#{carrito.correo}">
                                         Correo del cliente
                                     </label>
 
@@ -188,6 +198,7 @@
                                            name="correo"
                                            class="form-control"
                                            placeholder="cliente@tienda.com"
+                                           th:placeholder="#{carrito.correo.placeholder}"
                                            required>
                                 </div>
 
@@ -195,7 +206,9 @@
                                         class="btn btn-success w-100"
                                         th:disabled="${#lists.isEmpty(detalles)}">
                                     <i class="fas fa-check-circle"></i>
-                                    Finalizar compra
+                                    <span th:text="#{carrito.finalizar}">
+                                        Finalizar compra
+                                    </span>
                                 </button>
 
                             </form>

@@ -1,12 +1,15 @@
-
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:lang="${#locale.language}">
 
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title>Actualizar reparación | Soluciones Tecnológicas</title>
+        <title th:text="#{reparacion.editar.titulo}">
+            Actualizar reparación | Soluciones Tecnológicas
+        </title>
 
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
               rel="stylesheet">
@@ -29,6 +32,7 @@
                 border-radius: 12px;
                 box-shadow: 0 4px 15px rgba(0,0,0,0.06);
             }
+
             .bg-orange {
                 background-color: #ea580c !important;
                 color: white;
@@ -44,11 +48,13 @@
 
             <div class="formulario">
 
-                <h2 class="titulo fw-bold mb-2">
+                <h2 class="titulo fw-bold mb-2"
+                    th:text="#{reparacion.editar.encabezado}">
                     Actualizar reparación
                 </h2>
 
-                <p class="text-muted mb-4">
+                <p class="text-muted mb-4"
+                   th:text="#{reparacion.editar.descripcion}">
                     Registra el diagnóstico, resultado y estado actual del servicio.
                 </p>
 
@@ -56,7 +62,8 @@
 
                 <!-- Información del cliente -->
 
-                <h5 class="titulo fw-bold mb-3">
+                <h5 class="titulo fw-bold mb-3"
+                    th:text="#{reparacion.informacion.cliente}">
                     Información del cliente
                 </h5>
 
@@ -64,7 +71,8 @@
 
                     <div class="col-md-6">
 
-                        <label class="form-label">
+                        <label class="form-label"
+                               th:text="#{reparacion.numero}">
                             Número de reparación
                         </label>
 
@@ -77,7 +85,8 @@
 
                     <div class="col-md-6">
 
-                        <label class="form-label">
+                        <label class="form-label"
+                               th:text="#{reparacion.nombre.cliente}">
                             Nombre del cliente
                         </label>
 
@@ -92,7 +101,8 @@
 
                     <div class="col-md-6">
 
-                        <label class="form-label">
+                        <label class="form-label"
+                               th:text="#{reparacion.telefono}">
                             Teléfono
                         </label>
 
@@ -107,7 +117,8 @@
 
                     <div class="col-md-6">
 
-                        <label class="form-label">
+                        <label class="form-label"
+                               th:text="#{reparacion.dispositivo}">
                             Dispositivo
                         </label>
 
@@ -122,7 +133,8 @@
 
                     <div class="col-12">
 
-                        <label class="form-label">
+                        <label class="form-label"
+                               th:text="#{reparacion.problema}">
                             Problema reportado
                         </label>
 
@@ -140,7 +152,8 @@
 
                 <!-- Información técnica -->
 
-                <h5 class="titulo fw-bold mb-3">
+                <h5 class="titulo fw-bold mb-3"
+                    th:text="#{reparacion.informacion.tecnica}">
                     Información técnica
                 </h5>
 
@@ -153,7 +166,8 @@
 
                     <div class="mb-3">
 
-                        <label class="form-label">
+                        <label class="form-label"
+                               th:text="#{reparacion.estado.actualizar}">
                             Estado de la reparación
                         </label>
 
@@ -169,7 +183,8 @@
                             </span>
                         </div>
 
-                        <label class="form-label">
+                        <label class="form-label"
+                               th:text="#{reparacion.cambiar.estado}">
                             Cambiar estado
                         </label>
 
@@ -178,27 +193,32 @@
                                 required>
 
                             <option value="Recibida"
-                                    th:selected="${reparacion.estado == 'Recibida'}">
+                                    th:selected="${reparacion.estado == 'Recibida'}"
+                                    th:text="#{reparacion.estado.recibida}">
                                 Recibida
                             </option>
 
                             <option value="En revisión"
-                                    th:selected="${reparacion.estado == 'En revisión'}">
+                                    th:selected="${reparacion.estado == 'En revisión'}"
+                                    th:text="#{reparacion.estado.revision}">
                                 En revisión
                             </option>
 
                             <option value="En reparación"
-                                    th:selected="${reparacion.estado == 'En reparación'}">
+                                    th:selected="${reparacion.estado == 'En reparación'}"
+                                    th:text="#{reparacion.estado.reparacion}">
                                 En reparación
                             </option>
 
                             <option value="Reparada"
-                                    th:selected="${reparacion.estado == 'Reparada'}">
+                                    th:selected="${reparacion.estado == 'Reparada'}"
+                                    th:text="#{reparacion.estado.reparada}">
                                 Reparada
                             </option>
 
                             <option value="Entregada"
-                                    th:selected="${reparacion.estado == 'Entregada'}">
+                                    th:selected="${reparacion.estado == 'Entregada'}"
+                                    th:text="#{reparacion.estado.entregada}">
                                 Entregada
                             </option>
 
@@ -208,14 +228,15 @@
 
                     <div class="mb-3">
 
-                        <label class="form-label">
+                        <label class="form-label"
+                               th:text="#{reparacion.diagnostico}">
                             Diagnóstico técnico
                         </label>
 
                         <textarea name="diagnostico"
                                   class="form-control"
                                   rows="4"
-                                  placeholder="Describe qué problema encontraste..."
+                                  th:placeholder="#{reparacion.diagnostico.placeholder}"
                                   th:text="${reparacion.diagnostico}">
                         </textarea>
 
@@ -223,14 +244,15 @@
 
                     <div class="mb-3">
 
-                        <label class="form-label">
+                        <label class="form-label"
+                               th:text="#{reparacion.resultado}">
                             Resultado técnico
                         </label>
 
                         <textarea name="resultadoTecnico"
                                   class="form-control"
                                   rows="4"
-                                  placeholder="Describe el trabajo realizado..."
+                                  th:placeholder="#{reparacion.resultado.placeholder}"
                                   th:text="${reparacion.resultadoTecnico}">
                         </textarea>
 
@@ -238,7 +260,8 @@
 
                     <div class="mb-4">
 
-                        <label class="form-label">
+                        <label class="form-label"
+                               th:text="#{reparacion.costo.formulario}">
                             Costo de la reparación (₡)
                         </label>
 
@@ -247,7 +270,7 @@
                                class="form-control"
                                min="0"
                                step="0.01"
-                               placeholder="Ej. 15000"
+                               th:placeholder="#{reparacion.costo.placeholder}"
                                th:value="${reparacion.costo}">
 
                     </div>
@@ -256,12 +279,14 @@
                          flex-wrap gap-2">
 
                         <a th:href="@{/reparacion/gestionar}"
-                           class="btn btn-outline-secondary">
+                           class="btn btn-outline-secondary"
+                           th:text="#{reparacion.cancelar}">
                             Cancelar
                         </a>
 
                         <button type="submit"
-                                class="btn btn-primary">
+                                class="btn btn-primary"
+                                th:text="#{reparacion.guardar.cambios}">
                             Guardar cambios
                         </button>
 

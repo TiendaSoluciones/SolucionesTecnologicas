@@ -1,401 +1,420 @@
-
 <!DOCTYPE html>
 <html lang="es"
-      xmlns:th="http://www.thymeleaf.org">
+      xmlns:th="http://www.thymeleaf.org"
+      th:lang="${#locale.language}">
 
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title>Catálogo de productos | Soluciones Tecnológicas</title>
+    <title th:text="#{catalogo.titulo}">Catálogo de productos | Soluciones Tecnológicas</title>
 
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-              rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
 
-        <link rel="stylesheet"
-              href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
-        <style>
-            body {
-                background-color: #f5f7fa;
-                font-family: Arial, sans-serif;
-            }
+    <style>
+        body {
+            background-color: #f5f7fa;
+            font-family: Arial, sans-serif;
+        }
 
-            .catalogo-header {
-                background-color: #123c70;
-                color: white;
-                padding: 45px 0;
-            }
+        .catalogo-header {
+            background-color: #123c70;
+            color: white;
+            padding: 45px 0;
+        }
 
-            .section-title {
-                color: #173f70;
-                font-weight: bold;
-            }
+        .section-title {
+            color: #173f70;
+            font-weight: bold;
+        }
 
-            .producto-card {
-                border: none;
-                border-radius: 12px;
-                overflow: hidden;
-                width: 100%;
-                height: 100%;
-                transition: 0.3s;
-            }
+        .producto-card {
+            border: none;
+            border-radius: 12px;
+            overflow: hidden;
+            width: 100%;
+            height: 100%;
+            transition: 0.3s;
+        }
 
-            .producto-card:hover {
-                transform: translateY(-5px);
-                box-shadow: 0 8px 20px rgba(0,0,0,0.12);
-            }
+        .producto-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
 
-            .producto-imagen {
-                height: 165px;
-                width: 100%;
-                object-fit: contain;
-                padding: 12px;
-                background-color: white;
-            }
+        .producto-imagen {
+            height: 165px;
+            width: 100%;
+            object-fit: contain;
+            padding: 12px;
+            background-color: white;
+        }
 
-            /* Descripción resumida en las tarjetas */
-            .producto-descripcion {
-                display: -webkit-box;
-                -webkit-line-clamp: 3;
-                -webkit-box-orient: vertical;
-                overflow: hidden;
-                min-height: 4.5em;
-            }
+        .producto-descripcion {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            min-height: 4.5em;
+        }
 
-            .producto-precio {
-                color: #1455a0;
-                font-size: 22px;
-                font-weight: bold;
-                overflow-wrap: anywhere;
-            }
+        .producto-precio {
+            color: #1455a0;
+            font-size: 22px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
 
-            .btn-producto {
-                background-color: #1455a0;
-                color: white;
-            }
+        .btn-producto {
+            background-color: #1455a0;
+            color: white;
+        }
 
-            .btn-producto:hover {
-                background-color: #123c70;
-                color: white;
-            }
+        .btn-producto:hover {
+            background-color: #123c70;
+            color: white;
+        }
 
-            .estado-badge {
-                font-size: 13px;
-                padding: 7px 12px;
-            }
+        .estado-badge {
+            font-size: 13px;
+            padding: 7px 12px;
+        }
 
-            footer {
-                background-color: #123c70;
-                color: white;
-                padding: 25px;
-                margin-top: 60px;
-            }
-        </style>
-    </head>
+        footer {
+            background-color: #123c70;
+            color: white;
+            padding: 25px;
+            margin-top: 60px;
+        }
+    </style>
+</head>
 
-    <body>
+<body>
 
-        <div th:replace="~{general/fragmentos :: menu}"></div>
+    <div th:replace="~{general/fragmentos :: menu}"></div>
 
-        <!-- Encabezado -->
-        <section class="catalogo-header text-center">
-            <div class="container">
+    <!-- Encabezado -->
+    <section class="catalogo-header text-center">
+        <div class="container">
 
-                <h1 class="fw-bold"
-                    th:text="${categoriaSeleccionada != null ? categoriaSeleccionada.nombre : 'Nuestro catálogo'}">
-                    Nuestro catálogo
-                </h1>
+            <h1 class="fw-bold"
+                th:text="${categoriaSeleccionada != null ? categoriaSeleccionada.nombre : #messages.msg('catalogo.encabezado')}">
+                Nuestro catálogo
+            </h1>
 
-                <p class="mb-4">
-                    Descubre nuestros productos tecnológicos.
+            <p class="mb-4" th:text="#{catalogo.descripcion}">
+                Descubre nuestros productos tecnológicos.
+            </p>
+
+            <!-- Buscador -->
+            <form th:action="${categoriaSeleccionada != null} ? @{/categoria/productos/{id}(id=${categoriaSeleccionada.id})} : @{/producto/listado}"
+                  method="get"
+                  class="d-flex gap-2">
+
+                <input type="text"
+                       name="busqueda"
+                       class="form-control"
+                       th:placeholder="#{catalogo.buscar.placeholder}"
+                       th:value="${busqueda}">
+
+                <input type="hidden"
+                       name="estado"
+                       th:value="${estado}">
+
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <span th:text="#{catalogo.buscar}">Buscar</span>
+                </button>
+
+                <a th:if="${categoriaSeleccionada != null}"
+                   th:href="@{/categoria/productos/{id}(id=${categoriaSeleccionada.id})}"
+                   class="btn btn-outline-light"
+                   th:text="#{catalogo.limpiar}">
+                    Limpiar
+                </a>
+
+                <a th:unless="${categoriaSeleccionada != null}"
+                   th:href="@{/producto/listado}"
+                   class="btn btn-outline-light"
+                   th:text="#{catalogo.limpiar}">
+                    Limpiar
+                </a>
+
+            </form>
+
+        </div>
+    </section>
+
+    <!-- Catálogo -->
+    <main class="container my-5">
+
+        <div class="d-flex justify-content-between align-items-center
+                    flex-wrap gap-3 mb-4">
+
+            <div>
+                <h2 class="section-title mb-1"
+                    th:text="#{catalogo.productos.disponibles}">
+                    Productos disponibles
+                </h2>
+
+                <p class="text-muted mb-0"
+                   th:if="${esAdministrador}"
+                   th:text="#{catalogo.admin.descripcion}">
+                    Administración del inventario de productos.
                 </p>
 
-                <!-- Buscador -->
+                <p class="text-muted mb-0"
+                   th:unless="${esAdministrador}"
+                   th:text="#{catalogo.cliente.descripcion}">
+                    Explora nuestra selección de productos.
+                </p>
+            </div>
+
+            <div class="d-flex align-items-center gap-3 flex-wrap">
+
+                <span class="badge bg-primary fs-6"
+                      th:text="${productos.size()} + ' ' + #{catalogo.productos}">
+                    0 productos
+                </span>
+
+                <a th:if="${esAdministrador}"
+                   th:href="@{/producto/nuevo(categoriaId=${categoriaSeleccionada != null ? categoriaSeleccionada.id : null})}"
+                   class="btn btn-producto">
+
+                    <i class="fa-solid fa-plus me-2"></i>
+                    <span th:text="#{catalogo.agregar.producto}">Agregar producto</span>
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- Filtros exclusivos de administración -->
+        <div th:if="${esAdministrador}"
+             class="card shadow-sm border-0 mb-4">
+
+            <div class="card-body">
+
                 <form th:action="${categoriaSeleccionada != null} ? @{/categoria/productos/{id}(id=${categoriaSeleccionada.id})} : @{/producto/listado}"
                       method="get"
-                      class="d-flex gap-2">
-
-                    <input type="text"
-                           name="busqueda"
-                           class="form-control"
-                           placeholder="Buscar productos por nombre..."
-                           th:value="${busqueda}">
+                      class="row align-items-end g-3">
 
                     <input type="hidden"
-                           name="estado"
-                           th:value="${estado}">
+                           name="busqueda"
+                           th:value="${busqueda}">
 
-                    <button type="submit" class="btn btn-primary px-4">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        Buscar
-                    </button>
+                    <div class="col-md-6">
 
-                    <a th:if="${categoriaSeleccionada != null}"
-                       th:href="@{/categoria/productos/{id}(id=${categoriaSeleccionada.id})}"
-                       class="btn btn-outline-light">
-                        Limpiar
-                    </a>
+                        <label for="estado"
+                               class="form-label fw-bold"
+                               th:text="#{catalogo.filtrar.estado}">
+                            Filtrar por estado
+                        </label>
 
-                    <a th:unless="${categoriaSeleccionada != null}"
-                       th:href="@{/producto/listado}"
-                       class="btn btn-outline-light">
-                        Limpiar
-                    </a>
+                        <select name="estado"
+                                id="estado"
+                                class="form-select">
+
+                            <option value="todos"
+                                    th:selected="${estado == 'todos'}"
+                                    th:text="#{catalogo.todos}">
+                                Todos los productos
+                            </option>
+
+                            <option value="activos"
+                                    th:selected="${estado == 'activos'}"
+                                    th:text="#{catalogo.activos}">
+                                Productos activos
+                            </option>
+
+                            <option value="inactivos"
+                                    th:selected="${estado == 'inactivos'}"
+                                    th:text="#{catalogo.inactivos}">
+                                Productos inactivos
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-md-3">
+                        <button type="submit"
+                                class="btn btn-primary w-100">
+
+                            <i class="fa-solid fa-filter me-2"></i>
+                            <span th:text="#{catalogo.aplicar.filtro}">Aplicar filtro</span>
+                        </button>
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <a th:if="${categoriaSeleccionada != null}"
+                           th:href="@{/categoria/productos/{id}(id=${categoriaSeleccionada.id})}"
+                           class="btn btn-outline-secondary w-100"
+                           th:text="#{catalogo.ver.todos}">
+                            Ver todos
+                        </a>
+
+                        <a th:unless="${categoriaSeleccionada != null}"
+                           th:href="@{/producto/listado}"
+                           class="btn btn-outline-secondary w-100"
+                           th:text="#{catalogo.ver.todos}">
+                            Ver todos
+                        </a>
+
+                    </div>
 
                 </form>
 
             </div>
-        </section>
+        </div>
 
-        <!-- Catálogo -->
-        <main class="container my-5">
+        <!-- Tarjetas -->
+        <div class="row g-4"
+             th:if="${!productos.empty}">
 
-            <div class="d-flex justify-content-between align-items-center
-                 flex-wrap gap-3 mb-4">
+            <div class="col-12 col-sm-6 col-lg-4 col-xl-3"
+                 th:each="p : ${productos}">
 
-                <div>
-                    <h2 class="section-title mb-1">
-                        Productos disponibles
-                    </h2>
+                <div class="card producto-card shadow-sm">
 
-                    <p class="text-muted mb-0"
-                       th:if="${esAdministrador}">
-                        Administración del inventario de productos.
-                    </p>
+                    <!-- Imagen -->
+                    <div class="bg-white text-center">
 
-                    <p class="text-muted mb-0"
-                       th:unless="${esAdministrador}">
-                        Explora nuestra selección de productos.
-                    </p>
-                </div>
+                        <img th:if="${p.imagen != null and !p.imagen.isEmpty()}"
+                             th:src="${p.imagen}"
+                             th:alt="${p.nombre}"
+                             class="card-img-top producto-imagen">
 
-                <div class="d-flex align-items-center gap-3 flex-wrap">
+                        <div th:unless="${p.imagen != null and !p.imagen.isEmpty()}"
+                             class="producto-imagen d-flex
+                                    align-items-center justify-content-center">
 
-                    <span class="badge bg-primary fs-6"
-                          th:text="${productos.size()} + ' productos'">
-                        0 productos
-                    </span>
-
-                    <a th:if="${esAdministrador}"
-                       th:href="@{/producto/nuevo(categoriaId=${categoriaSeleccionada != null ? categoriaSeleccionada.id : null})}"
-                       class="btn btn-producto">
-                        <i class="fa-solid fa-plus me-2"></i>
-                        Agregar producto
-                    </a>
-
-                </div>
-
-            </div>
-
-            <!-- Filtros exclusivos de administración -->
-            <div th:if="${esAdministrador}"
-                 class="card shadow-sm border-0 mb-4">
-
-                <div class="card-body">
-
-                    <form th:action="${categoriaSeleccionada != null} ? @{/categoria/productos/{id}(id=${categoriaSeleccionada.id})} : @{/producto/listado}"
-                          method="get"
-                          class="row align-items-end g-3">
-
-                        <input type="hidden"
-                               name="busqueda"
-                               th:value="${busqueda}">
-
-                        <div class="col-md-6">
-
-                            <label for="estado"
-                                   class="form-label fw-bold">
-                                Filtrar por estado
-                            </label>
-
-                            <select name="estado"
-                                    id="estado"
-                                    class="form-select">
-
-                                <option value="todos"
-                                        th:selected="${estado == 'todos'}">
-                                    Todos los productos
-                                </option>
-
-                                <option value="activos"
-                                        th:selected="${estado == 'activos'}">
-                                    Productos activos
-                                </option>
-
-                                <option value="inactivos"
-                                        th:selected="${estado == 'inactivos'}">
-                                    Productos inactivos
-                                </option>
-
-                            </select>
+                            <i class="fa-solid fa-image fa-4x text-secondary"></i>
 
                         </div>
 
-                        <div class="col-md-3">
-                            <button type="submit"
-                                    class="btn btn-primary w-100">
-                                <i class="fa-solid fa-filter me-2"></i>
-                                Aplicar filtro
-                            </button>
-                        </div>
+                    </div>
 
-                        <div class="col-md-3">
-                            <a th:if="${categoriaSeleccionada != null}"
-                               th:href="@{/categoria/productos/{id}(id=${categoriaSeleccionada.id})}"
-                               class="btn btn-outline-secondary w-100">Ver todos</a>
+                    <!-- Información -->
+                    <div class="card-body d-flex flex-column">
 
-                            <a th:unless="${categoriaSeleccionada != null}"
-                               th:href="@{/producto/listado}"
-                               class="btn btn-outline-secondary w-100">Ver todos</a>
-                        </div>
+                        <h5 class="card-title fw-bold"
+                            th:text="${p.nombre}">
+                            Nombre del producto
+                        </h5>
 
-                    </form>
+                        <p class="text-muted small mb-2"
+                           th:text="${p.categoria != null ? p.categoria.nombre : #messages.msg('catalogo.sin.categoria')}">
+                            Categoría
+                        </p>
 
-                </div>
-            </div>
+                        <p class="card-text text-secondary producto-descripcion"
+                           th:text="${p.descripcion}">
+                            Descripción del producto
+                        </p>
 
-            <!-- Tarjetas -->
-            <div class="row g-4"
-                 th:if="${!productos.empty}">
+                        <div class="mt-auto">
 
-                <div class="col-12 col-sm-6 col-lg-4 col-xl-3"
-                     th:each="p : ${productos}">
+                            <p class="producto-precio mb-2">
+                                ₡<span th:text="${#numbers.formatDecimal(p.precio, 1, 'COMMA', 2, 'POINT')}">
+                                    0.00
+                                </span>
+                            </p>
 
-                    <div class="card producto-card shadow-sm">
+                            <!-- Estado del producto -->
+                            <div class="mb-3">
 
-                        <!-- Imagen -->
-                        <div class="bg-white text-center">
+                                <span th:if="${esAdministrador and p.activo}"
+                                      class="badge bg-success estado-badge">
 
-                            <img th:if="${p.imagen != null and !p.imagen.isEmpty()}"
-                                 th:src="${p.imagen}"
-                                 th:alt="${p.nombre}"
-                                 class="card-img-top producto-imagen">
+                                    <i class="fa-solid fa-check-circle me-1"></i>
+                                    <span th:text="#{catalogo.estado.activo}">Activo</span>
+                                </span>
 
-                            <div th:unless="${p.imagen != null and !p.imagen.isEmpty()}"
-                                 class="producto-imagen d-flex
-                                 align-items-center justify-content-center">
+                                <span th:if="${esAdministrador and !p.activo}"
+                                      class="badge bg-danger estado-badge">
 
-                                <i class="fa-solid fa-image fa-4x text-secondary"></i>
+                                    <i class="fa-solid fa-ban me-1"></i>
+                                    <span th:text="#{catalogo.estado.inactivo}">Inactivo</span>
+                                </span>
+
+                                <span th:if="${p.activo and p.existencia > 0}"
+                                      class="badge bg-info text-dark ms-1"
+                                      th:text="#{catalogo.disponible}">
+                                    Disponible
+                                </span>
+
+                                <span th:if="${p.activo and p.existencia <= 0}"
+                                      class="badge bg-warning text-dark ms-1"
+                                      th:text="#{catalogo.agotado}">
+                                    Agotado
+                                </span>
 
                             </div>
 
-                        </div>
+                            <!-- Existencias para administración -->
+                            <p th:if="${esAdministrador}"
+                               class="small text-muted">
 
-                        <!-- Información -->
-                        <div class="card-body d-flex flex-column">
-
-                            <h5 class="card-title fw-bold"
-                                th:text="${p.nombre}">
-                                Nombre del producto
-                            </h5>
-
-                            <p class="text-muted small mb-2"
-                               th:text="${p.categoria != null ? p.categoria.nombre : 'Sin categoría'}">
-                                Categoría
+                                <i class="fa-solid fa-boxes-stacked me-1"></i>
+                                <span th:text="#{catalogo.existencias}">Existencias:</span>
+                                <strong th:text="${p.existencia}">0</strong>
                             </p>
 
-                            <p class="card-text text-secondary producto-descripcion"
-                               th:text="${p.descripcion}">
-                                Descripción del producto
-                            </p>
+                            <!-- Carrito -->
+                            <form th:if="${p.activo and p.existencia > 0}"
+                                  th:action="@{/carrito/agregar}"
+                                  method="post"
+                                  class="mb-2">
 
-                            <div class="mt-auto">
+                                <input type="hidden"
+                                       name="idProducto"
+                                       th:value="${p.id}">
 
-                                <p class="producto-precio mb-2">
-                                    ₡<span th:text="${#numbers.formatDecimal(p.precio, 1, 'COMMA', 2, 'POINT')}">
-                                        0.00
-                                    </span>
-                                </p>
+                                <button type="submit"
+                                        class="btn btn-producto w-100">
 
-                                <!-- Estado del producto -->
-                                <!-- Estado del producto -->
-                                <div class="mb-3">
+                                    <i class="fa-solid fa-cart-plus me-2"></i>
+                                    <span th:text="#{catalogo.agregar.carrito}">Agregar al carrito</span>
+                                </button>
 
-                                    <!-- Estado visible solo para administración -->
-                                    <span th:if="${esAdministrador and p.activo}"
-                                          class="badge bg-success estado-badge">
-                                        <i class="fa-solid fa-check-circle me-1"></i>
-                                        Activo
-                                    </span>
+                            </form>
 
-                                    <span th:if="${esAdministrador and !p.activo}"
-                                          class="badge bg-danger estado-badge">
-                                        <i class="fa-solid fa-ban me-1"></i>
-                                        Inactivo
-                                    </span>
+                            <!-- Detalles -->
+                            <a th:if="${p.activo or esAdministrador}"
+                               th:href="@{/producto/detalle/{id}(id=${p.id})}"
+                               class="btn btn-outline-primary w-100 mb-2">
 
-                                    <!-- Disponibilidad visible para todos -->
-                                    <span th:if="${p.activo and p.existencia > 0}"
-                                          class="badge bg-info text-dark ms-1">
-                                        Disponible
-                                    </span>
+                                <i class="fa-solid fa-eye me-2"></i>
+                                <span th:text="#{catalogo.ver.detalles}">Ver detalles</span>
 
-                                    <span th:if="${p.activo and p.existencia <= 0}"
-                                          class="badge bg-warning text-dark ms-1">
-                                        Agotado
-                                    </span>
+                            </a>
 
-                                </div>
+                            <!-- Opciones administrativas -->
+                            <div th:if="${esAdministrador}"
+                                 class="d-grid gap-2">
 
-                                <!-- Existencias para administración -->
-                                <p th:if="${esAdministrador}"
-                                   class="small text-muted">
-                                    <i class="fa-solid fa-boxes-stacked me-1"></i>
-                                    Existencias:
-                                    <strong th:text="${p.existencia}">0</strong>
-                                </p>
+                                <a th:href="@{/producto/modificar/{id}(id=${p.id}, categoriaId=${categoriaSeleccionada != null ? categoriaSeleccionada.id : null})}"
+                                   class="btn btn-outline-primary">
 
-                                <!-- Carrito: únicamente productos activos con existencia -->
-                                <form th:if="${p.activo and p.existencia > 0}"
-                                      th:action="@{/carrito/agregar}"
-                                      method="post"
-                                      class="mb-2">
-
-                                    <input type="hidden"
-                                           name="idProducto"
-                                           th:value="${p.id}">
-
-                                    <button type="submit"
-                                            class="btn btn-producto w-100">
-                                        <i class="fa-solid fa-cart-plus me-2"></i>
-                                        Agregar al carrito
-                                    </button>
-
-                                </form>
-
-                                <!-- Detalles -->
-                                <a th:if="${p.activo or esAdministrador}"
-                                   th:href="@{/producto/detalle/{id}(id=${p.id})}"
-                                   class="btn btn-outline-primary w-100 mb-2">
-
-                                    <i class="fa-solid fa-eye me-2"></i>
-                                    Ver detalles
+                                    <i class="fa-solid fa-pen-to-square me-2"></i>
+                                    <span th:text="#{catalogo.modificar}">Modificar</span>
 
                                 </a>
 
-                                <!-- Opciones administrativas -->
-                                <div th:if="${esAdministrador}"
-                                     class="d-grid gap-2">
+                                <a th:href="@{/producto/eliminar/{id}(id=${p.id}, categoriaId=${categoriaSeleccionada != null ? categoriaSeleccionada.id : null})}"
+                                   class="btn btn-outline-danger"
+                                   th:onclick="|return confirm('#{catalogo.confirmar.eliminar}');|">
 
-                                    <a th:href="@{/producto/modificar/{id}(id=${p.id}, categoriaId=${categoriaSeleccionada != null ? categoriaSeleccionada.id : null})}"
-                                       class="btn btn-outline-primary">
+                                    <i class="fa-solid fa-trash me-2"></i>
+                                    <span th:text="#{catalogo.eliminar}">Eliminar</span>
 
-                                        <i class="fa-solid fa-pen-to-square me-2"></i>
-                                        Modificar
-
-                                    </a>
-
-                                    <a th:href="@{/producto/eliminar/{id}(id=${p.id}, categoriaId=${categoriaSeleccionada != null ? categoriaSeleccionada.id : null})}"
-                                       class="btn btn-outline-danger"
-                                       onclick="return confirm('¿Estás seguro de eliminar definitivamente este producto?');">
-
-                                        <i class="fa-solid fa-trash me-2"></i>
-                                        Eliminar
-
-                                    </a>
-
-                                </div>
+                                </a>
 
                             </div>
 
@@ -407,44 +426,47 @@
 
             </div>
 
-            <!-- Cuando no existen productos -->
-            <div th:if="${productos.empty}"
-                 class="alert alert-info text-center py-4">
+        </div>
 
-                <i class="fa-solid fa-box-open fa-3x mb-3"></i>
+        <!-- Cuando no existen productos -->
+        <div th:if="${productos.empty}"
+             class="alert alert-info text-center py-4">
 
-                <h4>No se encontraron productos</h4>
+            <i class="fa-solid fa-box-open fa-3x mb-3"></i>
 
-                <p class="mb-0">
-                    No hay productos que coincidan con el filtro seleccionado.
-                </p>
+            <h4 th:text="#{catalogo.sin.resultados}">
+                No se encontraron productos
+            </h4>
 
-            </div>
+            <p class="mb-0"
+               th:text="#{catalogo.sin.resultados.descripcion}">
+                No hay productos que coincidan con el filtro seleccionado.
+            </p>
 
-        </main>
+        </div>
 
-        <!-- Pie de página -->
-        <footer class="text-center">
+    </main>
 
-            <div class="container">
+    <!-- Pie de página -->
+    <footer class="text-center">
 
-                <h5>Soluciones Tecnológicas</h5>
+        <div class="container">
 
-                <p class="mb-1">
-                    Tu aliado en tecnología.
-                </p>
+            <h5>Soluciones Tecnológicas</h5>
 
-                <small>
-                    © 2026 Soluciones Tecnológicas.
-                    Todos los derechos reservados.
-                </small>
+            <p class="mb-1" th:text="#{inicio.eslogan}">
+                Tu aliado en tecnología.
+            </p>
 
-            </div>
+            <small th:text="#{inicio.derechos}">
+                © 2026 Soluciones Tecnológicas. Todos los derechos reservados.
+            </small>
 
-        </footer>
+        </div>
 
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
-        </script>
+    </footer>
 
-    </body>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
 </html>
