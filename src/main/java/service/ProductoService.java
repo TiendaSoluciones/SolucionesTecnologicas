@@ -70,6 +70,97 @@ public class ProductoService {
         return productoRepository.findByActivoFalseAndNombreContainingIgnoreCase(nombre);
     }
 
+    /**
+     * Filtro combinado del catálogo.
+     *
+     * @param busqueda       texto a buscar en nombre o descripción (opcional)
+     * @param estado         todos | activos | inactivos
+     * @param categoriaId    id de categoría (opcional)
+     * @param precioMin      precio mínimo (opcional)
+     * @param precioMax      precio máximo (opcional)
+     * @param disponibilidad todos | disponibles | agotados
+     * @param orden          recientes | precio_asc | precio_desc | nombre_asc | nombre_desc | existencia_desc
+     */
+    public List<Producto> filtrarProductos(
+            String busqueda,
+            String estado,
+            Integer categoriaId,
+            Double precioMin,
+            Double precioMax,
+            String disponibilidad,
+            String orden) {
+
+        String texto = (busqueda == null) ? "" : busqueda.trim().toLowerCase();
+
+        java.util.stream.Stream<Producto> stream = productoRepository.findAll().stream();
+
+        // Estado
+        if ("activos".equals(estado)) {
+            stream = stream.filter(Producto::isActivo);
+        } else if ("inactivos".equals(estado)) {
+            stream = stream.filter(p -> !p.isActivo());
+        }
+
+        // Categoría
+        if (categoriaId != null) {
+            stream = stream.filter(p -> p.getCategoria() != null
+                    && categoriaId.equals(p.getCategoria().getId()));
+        }
+
+        // Búsqueda por nombre o descripción
+        if (!texto.isEmpty()) {
+            stream = stream.filter(p
+                    -> (p.getNombre() != null && p.getNombre().toLowerCase().contains(texto))
+                    || (p.getDescripcion() != null && p.getDescripcion().toLowerCase().contains(texto)));
+        }
+
+        // Rango de precio
+        if (precioMin != null) {
+            stream = stream.filter(p -> p.getPrecio() >= precioMin);
+        }
+        if (precioMax != null) {
+            stream = stream.filter(p -> p.getPrecio() <= precioMax);
+        }
+
+        // Disponibilidad
+        if ("disponibles".equals(disponibilidad)) {
+            stream = stream.filter(p -> p.getExistencia() > 0);
+        } else if ("agotados".equals(disponibilidad)) {
+            stream = stream.filter(p -> p.getExistencia() <= 0);
+        }
+
+        // Ordenamiento
+        java.util.Comparator<Producto> comparador;
+        String criterio = (orden == null) ? "recientes" : orden;
+
+        switch (criterio) {
+            case "precio_asc":
+                comparador = java.util.Comparator.comparingDouble(Producto::getPrecio);
+                break;
+            case "precio_desc":
+                comparador = java.util.Comparator.comparingDouble(Producto::getPrecio).reversed();
+                break;
+            case "nombre_asc":
+                comparador = java.util.Comparator.comparing(
+                        p -> p.getNombre() == null ? "" : p.getNombre().toLowerCase());
+                break;
+            case "nombre_desc":
+                comparador = java.util.Comparator.<Producto, String>comparing(
+                        p -> p.getNombre() == null ? "" : p.getNombre().toLowerCase()).reversed();
+                break;
+            case "existencia_desc":
+                comparador = java.util.Comparator.comparingInt(Producto::getExistencia).reversed();
+                break;
+            default:
+                comparador = java.util.Comparator.comparing(
+                        Producto::getId,
+                        java.util.Comparator.nullsLast(java.util.Comparator.reverseOrder()));
+                break;
+        }
+
+        return stream.sorted(comparador).collect(java.util.stream.Collectors.toList());
+    }
+
     public Producto buscarProducto(Integer id) {
         return productoRepository.findById(id).orElse(null);
     }
