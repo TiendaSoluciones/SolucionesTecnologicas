@@ -1,11 +1,15 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:lang="${#locale.language}">
 
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title>Solicitar reparación | Soluciones Tecnológicas</title>
+        <title th:text="#{reparacion.solicitud.titulo}">
+            Solicitar reparación | Soluciones Tecnológicas
+        </title>
 
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
               rel="stylesheet">
@@ -49,15 +53,19 @@
 
             <div class="formulario">
 
-                <h2 class="titulo fw-bold mb-2">
+                <h2 class="titulo fw-bold mb-2"
+                    th:text="#{reparacion.solicitud.encabezado}">
                     Solicitar reparación
                 </h2>
 
-                <p class="text-muted mb-4">
+                <p class="text-muted mb-4"
+                   th:text="#{reparacion.solicitud.descripcion}">
                     Completa los datos del dispositivo y describe el problema.
                 </p>
 
-                <div th:if="${esTecnico}" class="alert alert-info">
+                <div th:if="${esTecnico}"
+                     class="alert alert-info"
+                     th:text="#{reparacion.solicitud.tecnico}">
                     Estás registrando una reparación presencial.
                     Completa los datos de la persona que trae el dispositivo.
                 </div>
@@ -71,124 +79,140 @@
                       method="post">
 
                     <div th:if="${esTecnico}" class="mb-3">
-                        <label class="form-label">Nombre del cliente</label>
+
+                        <label class="form-label"
+                               th:text="#{reparacion.nombre.cliente}">
+                            Nombre del cliente
+                        </label>
+
                         <input type="text"
                                name="nombreCliente"
                                class="form-control"
                                maxlength="255"
-                               placeholder="Nombre completo del cliente"
+                               th:placeholder="#{reparacion.nombre.placeholder}"
                                required>
                     </div>
 
                     <div th:if="${esTecnico}" class="mb-3">
-                        <label class="form-label">Número de celular</label>
+
+                        <label class="form-label"
+                               th:text="#{reparacion.telefono.cliente}">
+                            Número de celular
+                        </label>
+
                         <input type="tel"
                                name="telefonoCliente"
                                class="form-control"
                                maxlength="255"
-                               placeholder="Ej. 8888-8888"
+                               th:placeholder="#{reparacion.telefono.placeholder}"
                                required>
                     </div>
 
-                        <div class="mb-3">
+                    <div class="mb-3">
 
-                            <label class="form-label">
-                                Tipo de dispositivo
-                            </label>
+                        <label class="form-label"
+                               th:text="#{reparacion.tipo.dispositivo}">
+                            Tipo de dispositivo
+                        </label>
 
-                            <select name="tipoDispositivo"
-                                    class="form-select"
-                                    required>
+                        <select name="tipoDispositivo"
+                                class="form-select"
+                                required>
 
-                                <option value="">
-                                    Selecciona un dispositivo
-                                </option>
+                            <option value=""
+                                    th:text="#{reparacion.seleccionar.dispositivo}">
+                                Selecciona un dispositivo
+                            </option>
 
-                                <option value="Computadora">
-                                    Computadora
-                                </option>
+                            <option value="Computadora"
+                                    th:text="#{reparacion.dispositivo.computadora}">
+                                Computadora
+                            </option>
 
-                                <option value="Laptop">
-                                    Laptop
-                                </option>
+                            <option value="Laptop"
+                                    th:text="#{reparacion.dispositivo.laptop}">
+                                Laptop
+                            </option>
 
-                                <option value="Celular">
-                                    Celular
-                                </option>
+                            <option value="Celular"
+                                    th:text="#{reparacion.dispositivo.celular}">
+                                Celular
+                            </option>
 
-                                <option value="Tablet">
-                                    Tablet
-                                </option>
+                            <option value="Tablet"
+                                    th:text="#{reparacion.dispositivo.tablet}">
+                                Tablet
+                            </option>
 
-                                <option value="Impresora">
-                                    Impresora
-                                </option>
+                            <option value="Impresora"
+                                    th:text="#{reparacion.dispositivo.impresora}">
+                                Impresora
+                            </option>
 
-                                <option value="Otro">
-                                    Otro
-                                </option>
+                            <option value="Otro"
+                                    th:text="#{reparacion.dispositivo.otro}">
+                                Otro
+                            </option>
 
-                            </select>
+                        </select>
 
-                        </div>
+                    </div>
 
-                        <div class="mb-3">
+                    <div class="mb-3">
 
-                            <label class="form-label">
-                                Marca y modelo
-                            </label>
+                        <label class="form-label"
+                               th:text="#{reparacion.marca.modelo}">
+                            Marca y modelo
+                        </label>
 
-                            <input type="text"
-                                   name="marcaModelo"
-                                   class="form-control"
-                                   placeholder="Ej. HP Pavilion 15"
-                                   maxlength="100"
-                                   required>
+                        <input type="text"
+                               name="marcaModelo"
+                               class="form-control"
+                               th:placeholder="#{reparacion.marca.placeholder}"
+                               maxlength="100"
+                               required>
 
-                        </div>
+                    </div>
 
-                        <div class="mb-4">
+                    <div class="mb-4">
 
-                            <label class="form-label">
-                                Descripción del problema
-                            </label>
+                        <label class="form-label"
+                               th:text="#{reparacion.descripcion.problema}">
+                            Descripción del problema
+                        </label>
 
-                            <textarea name="problemaReportado"
-                                      class="form-control"
-                                      rows="5"
-                                      placeholder="Describe detalladamente el problema..."
-                                      required></textarea>
+                        <textarea name="problemaReportado"
+                                  class="form-control"
+                                  rows="5"
+                                  th:placeholder="#{reparacion.problema.placeholder}"
+                                  required></textarea>
 
-                        </div>
+                    </div>
 
-                        <div class="alert alert-info">
+                    <div class="alert alert-info"
+                         th:text="#{reparacion.solicitud.informacion}">
+                        Al enviar esta solicitud se registrará tu dispositivo
+                        y se creará una reparación con estado inicial "Recibida".
+                    </div>
 
-                            Al enviar esta solicitud se registrará
-                            tu dispositivo y se creará una reparación
-                            con estado inicial "Recibida".
+                    <div class="d-flex justify-content-between
+                         flex-wrap gap-2">
 
-                        </div>
+                        <a th:href="@{/servicios}"
+                           class="btn btn-outline-secondary"
+                           th:text="#{reparacion.cancelar}">
+                            Cancelar
+                        </a>
 
-                        <div class="d-flex justify-content-between
-                             flex-wrap gap-2">
+                        <button type="submit"
+                                class="btn btn-principal"
+                                th:text="#{reparacion.enviar}">
+                            Enviar solicitud
+                        </button>
 
-                            <a th:href="@{/servicios}"
-                               class="btn btn-outline-secondary">
+                    </div>
 
-                                Cancelar
-
-                            </a>
-
-                            <button type="submit"
-                                    class="btn btn-principal">
-
-                                Enviar solicitud
-
-                            </button>
-
-                        </div>
-
-                    </form>
+                </form>
 
             </div>
 

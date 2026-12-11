@@ -1,9 +1,13 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      th:lang="${#locale.language}">
+
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Categorías | Soluciones Tecnológicas</title>
+
+        <title th:text="#{categoria.titulo}">Categorías | Soluciones Tecnológicas</title>
 
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
               rel="stylesheet">
@@ -12,15 +16,6 @@
             body {
                 background-color: #f4f7fb;
                 font-family: Arial, sans-serif;
-            }
-
-            .navbar {
-                background-color: white;
-            }
-
-            .navbar-brand {
-                color: #174477;
-                font-weight: bold;
             }
 
             .titulo {
@@ -65,46 +60,65 @@
         <!-- Navegación -->
         <div th:replace="~{general/fragmentos :: menu}"></div>
 
-
         <!-- Encabezado -->
         <header class="titulo">
-            <h1 class="fw-bold">Nuestras categorías</h1>
-            <p class="mb-0">Explora y administra las categorías de nuestros productos.</p>
+            <h1 class="fw-bold" th:text="#{categoria.encabezado}">
+                Nuestras categorías
+            </h1>
+
+            <p class="mb-0" th:text="#{categoria.descripcion}">
+                Explora y administra las categorías de nuestros productos.
+            </p>
         </header>
 
         <!-- Contenido -->
         <main class="container contenido">
 
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
                 <div>
-                    <h2 class="fw-bold" style="color:#174477;">
+                    <h2 class="fw-bold"
+                        style="color:#174477;"
+                        th:text="#{categoria.listado}">
                         Listado de categorías
                     </h2>
-                    <p class="text-muted mb-0">
+
+                    <p class="text-muted mb-0"
+                       th:text="#{categoria.admin.descripcion}">
                         Administra las categorías de la tienda.
                     </p>
                 </div>
 
-                <a th:href="@{/categoria/nuevo}" class="btn btn-principal px-4">
+                <a th:href="@{/categoria/nuevo}"
+                   class="btn btn-principal px-4"
+                   th:text="#{categoria.nueva}">
                     + Nueva categoría
                 </a>
+
             </div>
 
             <div class="tabla-contenedor">
 
-                <div class="table-responsive" th:if="${not #lists.isEmpty(categorias)}">
+                <div class="table-responsive"
+                     th:if="${not #lists.isEmpty(categorias)}">
+
                     <table class="table table-hover align-middle">
+
                         <thead class="table-light">
                             <tr>
                                 <th>ID</th>
-                                <th>Nombre</th>
-                                <th>Descripción</th>
-                                <th class="text-center">Acciones</th>
+                                <th th:text="#{categoria.nombre}">Nombre</th>
+                                <th th:text="#{categoria.descripcion.campo}">Descripción</th>
+                                <th class="text-center"
+                                    th:text="#{categoria.acciones}">
+                                    Acciones
+                                </th>
                             </tr>
                         </thead>
 
                         <tbody>
                             <tr th:each="categoria : ${categorias}">
+
                                 <td th:text="${categoria.id}"></td>
 
                                 <td class="fw-semibold"
@@ -113,49 +127,69 @@
                                 <td th:text="${categoria.descripcion}"></td>
 
                                 <td class="text-center">
+
                                     <a th:href="@{/categoria/modificar/{id}(id=${categoria.id})}"
-                                       class="btn btn-sm btn-outline-primary">
+                                       class="btn btn-sm btn-outline-primary"
+                                       th:text="#{categoria.modificar}">
                                         Modificar
                                     </a>
 
                                     <a th:href="@{/categoria/eliminar/{id}(id=${categoria.id})}"
                                        class="btn btn-sm btn-outline-danger"
-                                       onclick="return confirm('¿Deseas eliminar esta categoría?');">
+                                       th:onclick="|return confirm('#{categoria.confirmar.eliminar}');|"
+                                       th:text="#{categoria.eliminar}">
                                         Eliminar
                                     </a>
+
                                 </td>
+
                             </tr>
                         </tbody>
+
                     </table>
+
                 </div>
 
                 <!-- Mensaje cuando no existen categorías -->
                 <div class="text-center py-5"
                      th:if="${#lists.isEmpty(categorias)}">
 
-                    <h4 class="text-secondary">No hay categorías registradas</h4>
+                    <h4 class="text-secondary"
+                        th:text="#{categoria.sin.registros}">
+                        No hay categorías registradas
+                    </h4>
 
-                    <p class="text-muted">
+                    <p class="text-muted"
+                       th:text="#{categoria.sin.registros.descripcion}">
                         Agrega una nueva categoría para comenzar a organizar tus productos.
                     </p>
 
-                    <a th:href="@{/categoria/nuevo}" class="btn btn-principal">
+                    <a th:href="@{/categoria/nuevo}"
+                       class="btn btn-principal"
+                       th:text="#{categoria.registrar.primera}">
                         Registrar primera categoría
                     </a>
+
                 </div>
 
             </div>
+
         </main>
 
         <!-- Footer -->
         <footer>
             <h5>Soluciones Tecnológicas</h5>
-            <p class="mb-0">Tu aliado en tecnología.</p>
-            <small>© 2026 Soluciones Tecnológicas. Todos los derechos reservados.</small>
+
+            <p class="mb-0" th:text="#{inicio.eslogan}">
+                Tu aliado en tecnología.
+            </p>
+
+            <small th:text="#{inicio.derechos}">
+                © 2026 Soluciones Tecnológicas. Todos los derechos reservados.
+            </small>
         </footer>
 
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     </body>
 </html>
-
