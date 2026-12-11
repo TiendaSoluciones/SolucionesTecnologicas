@@ -1,6 +1,8 @@
 package controller;
 
+import domain.Categoria;
 import domain.Producto;
+import java.util.List;
 import service.ProductoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -40,6 +42,11 @@ public class ProductoController {
     public String listado(
             @RequestParam(required = false) String busqueda,
             @RequestParam(required = false, defaultValue = "todos") String estado,
+            @RequestParam(required = false) Integer categoriaId,
+            @RequestParam(required = false) Double precioMin,
+            @RequestParam(required = false) Double precioMax,
+            @RequestParam(required = false, defaultValue = "todos") String disponibilidad,
+            @RequestParam(required = false, defaultValue = "recientes") String orden,
             Model model,
             HttpSession session) {
 
@@ -48,58 +55,60 @@ public class ProductoController {
         boolean administrador
                 = "Administrador".equals(rol) || "Moderador".equals(rol);
 
-        java.util.List<Producto> productos;
-
-        if (administrador) {
-
-            if (busqueda == null || busqueda.isBlank()) {
-
-                switch (estado) {
-                    case "activos":
-                        productos = productoService.listarProductosActivos();
-                        break;
-
-                    case "inactivos":
-                        productos = productoService.listarProductosInactivos();
-                        break;
-
-                    default:
-                        estado = "todos";
-                        productos = productoService.listarProductos();
-                        break;
-                }
-
-            } else {
-
-                switch (estado) {
-                    case "activos":
-                        productos = productoService.buscarActivosPorNombre(busqueda);
-                        break;
-
-                    case "inactivos":
-                        productos = productoService.buscarInactivosPorNombre(busqueda);
-                        break;
-
-                    default:
-                        estado = "todos";
-                        productos = productoService.buscarPorNombre(busqueda);
-                        break;
-                }
-            }
-
-        } else {
-
+        // Los clientes solo pueden ver productos activos
+        if (!administrador) {
             estado = "activos";
-
-            productos = (busqueda == null || busqueda.isBlank())
-                    ? productoService.listarProductosActivos()
-                    : productoService.buscarActivosPorNombre(busqueda);
-
+        } else if (!"activos".equals(estado) && !"inactivos".equals(estado)) {
+            estado = "todos";
         }
 
+        if (!"disponibles".equals(disponibilidad) && !"agotados".equals(disponibilidad)) {
+            disponibilidad = "todos";
+        }
+
+        // Valores negativos no tienen sentido; si vienen invertidos se intercambian
+        if (precioMin != null && precioMin < 0) {
+            precioMin = null;
+        }
+        if (precioMax != null && precioMax < 0) {
+            precioMax = null;
+        }
+        if (precioMin != null && precioMax != null && precioMin > precioMax) {
+            Double temp = precioMin;
+            precioMin = precioMax;
+            precioMax = temp;
+        }
+
+        Categoria categoriaSeleccionada = null;
+        if (categoriaId != null) {
+            categoriaSeleccionada = categoriaService.buscarCategoria(categoriaId);
+            if (categoriaSeleccionada == null) {
+                categoriaId = null;
+            }
+        }
+
+        List<Producto> productos = productoService.filtrarProductos(
+                busqueda, estado, categoriaId, precioMin, precioMax, disponibilidad, orden);
+
+        boolean filtrosActivos = (busqueda != null && !busqueda.isBlank())
+                || categoriaId != null
+                || precioMin != null
+                || precioMax != null
+                || !"todos".equals(disponibilidad)
+                || (administrador && !"todos".equals(estado))
+                || !"recientes".equals(orden);
+
         model.addAttribute("productos", productos);
+        model.addAttribute("categorias", categoriaService.listarCategorias());
+        model.addAttribute("categoriaSeleccionada", categoriaSeleccionada);
+        model.addAttribute("categoriaId", categoriaId);
         model.addAttribute("busqueda", busqueda);
         model.addAttribute("estado", estado);
+        model.addAttribute("precioMin", precioMin);
+        model.addAttribute("precioMax", precioMax);
+        model.addAttribute("disponibilidad", disponibilidad);
+        model.addAttribute("orden", orden);
+        model.addAttribute("filtrosActivos", filtrosActivos);
         model.addAttribute("esAdministrador", administrador);
 
         return "producto/listado";
