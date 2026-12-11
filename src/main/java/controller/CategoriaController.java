@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import service.ProductoService;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class CategoriaController {
@@ -96,79 +97,30 @@ public class CategoriaController {
         return "redirect:/categoria/listado";
     }
 
+    /**
+     * El catálogo por categoría usa el mismo listado con filtros,
+     * dejando la categoría preseleccionada.
+     */
     @GetMapping("/categoria/productos/{id}")
     public String productosPorCategoria(
             @PathVariable Integer id,
             @RequestParam(required = false) String busqueda,
-            @RequestParam(required = false, defaultValue = "todos") String estado,
-            Model model,
-            HttpSession session) {
+            @RequestParam(required = false) String estado,
+            RedirectAttributes redirectAttributes) {
 
-        Categoria categoria = categoriaService.buscarCategoria(id);
-
-        if (categoria == null) {
+        if (categoriaService.buscarCategoria(id) == null) {
             return "redirect:/categoria/listado";
         }
 
-        String rol = (String) session.getAttribute("usuarioRol");
+        redirectAttributes.addAttribute("categoriaId", id);
 
-        boolean administrador
-                = "Administrador".equals(rol) || "Moderador".equals(rol);
-
-        java.util.List<domain.Producto> productos;
-
-        if (administrador) {
-
-            if (busqueda == null || busqueda.isBlank()) {
-
-                switch (estado) {
-                    case "activos":
-                        productos = productoService.listarActivosPorCategoria(id);
-                        break;
-
-                    case "inactivos":
-                        productos = productoService.listarInactivosPorCategoria(id);
-                        break;
-
-                    default:
-                        estado = "todos";
-                        productos = productoService.listarProductosPorCategoria(id);
-                        break;
-                }
-
-            } else {
-
-                switch (estado) {
-                    case "activos":
-                        productos = productoService.buscarActivosPorNombreYCategoria(id, busqueda);
-                        break;
-
-                    case "inactivos":
-                        productos = productoService.buscarInactivosPorNombreYCategoria(id, busqueda);
-                        break;
-
-                    default:
-                        estado = "todos";
-                        productos = productoService.buscarPorNombreYCategoria(id, busqueda);
-                        break;
-                }
-            }
-
-        } else {
-
-            estado = "activos";
-
-            productos = (busqueda == null || busqueda.isBlank())
-                    ? productoService.listarActivosPorCategoria(id)
-                    : productoService.buscarActivosPorNombreYCategoria(id, busqueda);
+        if (busqueda != null && !busqueda.isBlank()) {
+            redirectAttributes.addAttribute("busqueda", busqueda);
+        }
+        if (estado != null && !estado.isBlank()) {
+            redirectAttributes.addAttribute("estado", estado);
         }
 
-        model.addAttribute("productos", productos);
-        model.addAttribute("categoriaSeleccionada", categoria);
-        model.addAttribute("busqueda", busqueda);
-        model.addAttribute("estado", estado);
-        model.addAttribute("esAdministrador", administrador);
-
-        return "producto/listado";
+        return "redirect:/producto/listado";
     }
 }
