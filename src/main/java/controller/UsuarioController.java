@@ -18,6 +18,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import javax.imageio.ImageIO;
 import java.util.UUID;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -43,8 +46,63 @@ public class UsuarioController {
             @ModelAttribute Usuario usuario,
             RedirectAttributes redirectAttributes) {
 
+        String nombre = usuario.getNombreCompleto();
+
+        if (nombre == null || nombre.trim().length() < 3
+                || nombre.trim().length() > 100) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error", "El nombre debe tener entre 3 y 100 caracteres."
+            );
+
+            return "redirect:/registro";
+        }
+
+        String correo = usuario.getCorreo();
+
+        if (correo == null || correo.trim().isEmpty()
+                || correo.trim().length() > 100
+                || !correo.trim().matches(
+                        "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error", "Ingresá un correo electrónico válido."
+            );
+
+            return "redirect:/registro";
+        }
+
+        String telefono = usuario.getTelefono();
+
+        if (telefono != null && telefono.trim().length() > 20) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error", "El teléfono no puede superar los 20 caracteres."
+            );
+
+            return "redirect:/registro";
+        }
+
+        String contrasena = usuario.getContrasena();
+
+        if (contrasena == null || contrasena.isBlank()) {
+
+            redirectAttributes.addFlashAttribute(
+                    "error", "La contraseña es obligatoria."
+            );
+
+            return "redirect:/registro";
+        }
+
+        usuario.setNombreCompleto(nombre.trim());
+        usuario.setCorreo(correo.trim().toLowerCase());
+
+        if (telefono != null) {
+            usuario.setTelefono(telefono.trim());
+        }
+
         Usuario existe = usuarioService.buscarPorCorreo(
-                usuario.getCorreo().trim().toLowerCase()
+                usuario.getCorreo()
         );
 
         if (existe != null) {
@@ -67,11 +125,9 @@ public class UsuarioController {
             return "redirect:/registro";
         }
 
-        usuario.setCorreo(usuario.getCorreo().trim().toLowerCase());
-
         usuario.setRol(rolCliente);
 
-        usuarioService.guardarUsuario(usuario);
+        usuarioService.registrarUsuarioNuevo(usuario);
 
         redirectAttributes.addFlashAttribute(
                 "mensaje", "Tu cuenta fue creada correctamente."
@@ -97,9 +153,7 @@ public class UsuarioController {
                 correo.trim().toLowerCase()
         );
 
-        if (usuario == null
-                || usuario.getContrasena() == null
-                || !usuario.getContrasena().equals(contrasena)) {
+        if (!usuarioService.validarContrasena(usuario, contrasena)) {
 
             model.addAttribute(
                     "error", "Correo o contraseña incorrectos."
@@ -190,7 +244,7 @@ public class UsuarioController {
         usuario.setCorreo(datos.getCorreo().trim().toLowerCase());
         usuario.setTelefono(datos.getTelefono());
 
-        usuarioService.guardarUsuario(usuario);
+        usuarioService.actualizarUsuario(usuario);
 
         session.setAttribute(
                 "usuarioFoto", usuario.getRutaImagen()
@@ -211,96 +265,143 @@ public class UsuarioController {
         return "redirect:/usuario/perfil";
     }
 
-    @PostMapping("/usuario/perfil/foto")
-    public String actualizarFoto(
-            @RequestParam("imagen") MultipartFile imagen,
-            HttpSession session,
-            RedirectAttributes redirectAttributes) {
+    
+@PostMapping("/usuario/perfil/foto")
+public String actualizarFoto(
+        @RequestParam("imagen") MultipartFile imagen,
+        HttpSession session,
+        RedirectAttributes redirectAttributes) {
 
-        Integer id = (Integer) session.getAttribute("usuarioId");
+    Integer id = (Integer) session.getAttribute("usuarioId");
 
-        if (id == null) {
-            return "redirect:/login";
-        }
+    if (id == null) {
+        return "redirect:/login";
+    }
 
-        Usuario usuario = usuarioService.buscarUsuario(id);
+    Usuario usuario = usuarioService.buscarUsuario(id);
 
-        if (usuario == null) {
-            session.invalidate();
-            return "redirect:/login";
-        }
+    if (usuario == null) {
+        session.invalidate();
+        return "redirect:/login";
+    }
 
-        if (imagen.isEmpty()) {
-            redirectAttributes.addFlashAttribute(
-                    "error", "Seleccioná una imagen."
-            );
-            return "redirect:/usuario/perfil";
-        }
-
-        String tipo = imagen.getContentType();
-
-        if (tipo == null || !tipo.startsWith("image/")) {
-            redirectAttributes.addFlashAttribute(
-                    "error", "El archivo debe ser una imagen."
-            );
-            return "redirect:/usuario/perfil";
-        }
-
-        String nombreOriginal = imagen.getOriginalFilename();
-
-        if (nombreOriginal == null || !nombreOriginal.contains(".")) {
-            redirectAttributes.addFlashAttribute(
-                    "error", "El archivo no tiene una extensión válida."
-            );
-            return "redirect:/usuario/perfil";
-        }
-
-        String extension = nombreOriginal.substring(
-                nombreOriginal.lastIndexOf(".")
-        ).toLowerCase();
-
-        if (!extension.equals(".jpg")
-                && !extension.equals(".jpeg")
-                && !extension.equals(".png")
-                && !extension.equals(".webp")) {
-
-            redirectAttributes.addFlashAttribute(
-                    "error", "Usá una imagen JPG, PNG o WEBP."
-            );
-
-            return "redirect:/usuario/perfil";
-        }
-
-        try {
-            Path carpeta = Path.of("uploads", "perfiles");
-
-            Files.createDirectories(carpeta);
-
-            String nombreArchivo = UUID.randomUUID() + extension;
-
-            Path destino = carpeta.resolve(nombreArchivo);
-
-            imagen.transferTo(destino);
-
-            usuario.setRutaImagen(
-                    "/uploads/perfiles/" + nombreArchivo
-            );
-
-            usuarioService.guardarUsuario(usuario);
-
-            redirectAttributes.addFlashAttribute(
-                    "mensaje", "Foto de perfil actualizada correctamente."
-            );
-
-        } catch (IOException e) {
-
-            redirectAttributes.addFlashAttribute(
-                    "error", "No se pudo guardar la imagen."
-            );
-        }
-
+    if (imagen.isEmpty()) {
+        redirectAttributes.addFlashAttribute(
+                "error", "Seleccioná una imagen."
+        );
         return "redirect:/usuario/perfil";
     }
+
+    if (imagen.getSize() > 5 * 1024 * 1024) {
+        redirectAttributes.addFlashAttribute(
+                "error", "La imagen no puede superar los 5 MB."
+        );
+        return "redirect:/usuario/perfil";
+    }
+
+    String nombreOriginal = imagen.getOriginalFilename();
+
+    if (nombreOriginal == null || !nombreOriginal.contains(".")) {
+        redirectAttributes.addFlashAttribute(
+                "error", "El archivo no tiene una extensión válida."
+        );
+        return "redirect:/usuario/perfil";
+    }
+
+    String extension = nombreOriginal.substring(
+            nombreOriginal.lastIndexOf(".")
+    ).toLowerCase();
+
+    if (!extension.equals(".jpg")
+            && !extension.equals(".jpeg")
+            && !extension.equals(".png")
+            && !extension.equals(".webp")) {
+
+        redirectAttributes.addFlashAttribute(
+                "error", "Usá una imagen JPG, PNG o WEBP."
+        );
+        return "redirect:/usuario/perfil";
+    }
+
+    try {
+        byte[] contenido = imagen.getBytes();
+
+        boolean imagenValida = false;
+
+        if (extension.equals(".jpg")
+                || extension.equals(".jpeg")
+                || extension.equals(".png")) {
+
+            BufferedImage imagenLeida = ImageIO.read(
+                    new ByteArrayInputStream(contenido)
+            );
+
+            if (imagenLeida != null) {
+                long pixeles = (long) imagenLeida.getWidth()
+                        * imagenLeida.getHeight();
+
+                imagenValida = pixeles <= 25_000_000;
+            }
+        }
+
+        if (extension.equals(".webp") && contenido.length >= 12) {
+
+            String riff = new String(
+                    contenido, 0, 4,
+                    java.nio.charset.StandardCharsets.US_ASCII
+            );
+
+            String webp = new String(
+                    contenido, 8, 4,
+                    java.nio.charset.StandardCharsets.US_ASCII
+            );
+
+            imagenValida = riff.equals("RIFF")
+                    && webp.equals("WEBP");
+        }
+
+        if (!imagenValida) {
+            redirectAttributes.addFlashAttribute(
+                    "error",
+                    "El archivo no es una imagen válida o está dañado."
+            );
+            return "redirect:/usuario/perfil";
+        }
+
+        Path carpeta = Path.of("uploads", "perfiles");
+
+        Files.createDirectories(carpeta);
+
+        String nombreArchivo = UUID.randomUUID() + extension;
+
+        Path destino = carpeta.resolve(nombreArchivo);
+
+        imagen.transferTo(destino);
+
+        usuario.setRutaImagen(
+                "/uploads/perfiles/" + nombreArchivo
+        );
+
+        usuarioService.guardarUsuario(usuario);
+
+        session.setAttribute(
+                "usuarioFoto", usuario.getRutaImagen()
+        );
+
+        redirectAttributes.addFlashAttribute(
+                "mensaje", "Foto de perfil actualizada correctamente."
+        );
+
+    } catch (IOException e) {
+
+        redirectAttributes.addFlashAttribute(
+                "error", "No se pudo guardar la imagen."
+        );
+    }
+
+    return "redirect:/usuario/perfil";
+}
+
 
     @PostMapping("/logout")
     public String cerrarSesion(HttpSession session) {

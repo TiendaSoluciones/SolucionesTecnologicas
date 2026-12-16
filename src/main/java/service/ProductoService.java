@@ -1,16 +1,20 @@
 package service;
 
 import dao.ProductoRepository;
+import dao.DetallePedidoRepository;
 import domain.Producto;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import java.math.BigDecimal;
 
 @Service
 public class ProductoService {
 
     @Autowired
     private ProductoRepository productoRepository;
+    @Autowired
+    private DetallePedidoRepository detallePedidoRepository;
 
     public List<Producto> listarProductos() {
         return productoRepository.findAll();
@@ -73,20 +77,21 @@ public class ProductoService {
     /**
      * Filtro combinado del catálogo.
      *
-     * @param busqueda       texto a buscar en nombre o descripción (opcional)
-     * @param estado         todos | activos | inactivos
-     * @param categoriaId    id de categoría (opcional)
-     * @param precioMin      precio mínimo (opcional)
-     * @param precioMax      precio máximo (opcional)
+     * @param busqueda texto a buscar en nombre o descripción (opcional)
+     * @param estado todos | activos | inactivos
+     * @param categoriaId id de categoría (opcional)
+     * @param precioMin precio mínimo (opcional)
+     * @param precioMax precio máximo (opcional)
      * @param disponibilidad todos | disponibles | agotados
-     * @param orden          recientes | precio_asc | precio_desc | nombre_asc | nombre_desc | existencia_desc
+     * @param orden recientes | precio_asc | precio_desc | nombre_asc |
+     * nombre_desc | existencia_desc
      */
     public List<Producto> filtrarProductos(
             String busqueda,
             String estado,
             Integer categoriaId,
-            Double precioMin,
-            Double precioMax,
+            BigDecimal precioMin,
+            BigDecimal precioMax,
             String disponibilidad,
             String orden) {
 
@@ -114,12 +119,17 @@ public class ProductoService {
                     || (p.getDescripcion() != null && p.getDescripcion().toLowerCase().contains(texto)));
         }
 
-        // Rango de precio
+// Rango de precio
         if (precioMin != null) {
-            stream = stream.filter(p -> p.getPrecio() >= precioMin);
+            stream = stream.filter(
+                    p -> p.getPrecio().compareTo(precioMin) >= 0
+            );
         }
+
         if (precioMax != null) {
-            stream = stream.filter(p -> p.getPrecio() <= precioMax);
+            stream = stream.filter(
+                    p -> p.getPrecio().compareTo(precioMax) <= 0
+            );
         }
 
         // Disponibilidad
@@ -135,10 +145,10 @@ public class ProductoService {
 
         switch (criterio) {
             case "precio_asc":
-                comparador = java.util.Comparator.comparingDouble(Producto::getPrecio);
+                comparador = java.util.Comparator.comparing(Producto::getPrecio);
                 break;
             case "precio_desc":
-                comparador = java.util.Comparator.comparingDouble(Producto::getPrecio).reversed();
+                comparador = java.util.Comparator.comparing(Producto::getPrecio).reversed();
                 break;
             case "nombre_asc":
                 comparador = java.util.Comparator.comparing(
@@ -171,5 +181,13 @@ public class ProductoService {
 
     public void eliminarProducto(Integer id) {
         productoRepository.deleteById(id);
+    }
+
+    public boolean tienePedidos(Integer id) {
+        return detallePedidoRepository.existsByProducto_Id(id);
+    }
+
+    public boolean tieneProductosEnCategoria(Integer categoriaId) {
+        return productoRepository.existsByCategoria_Id(categoriaId);
     }
 }

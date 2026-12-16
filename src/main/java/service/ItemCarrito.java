@@ -1,11 +1,8 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package service;
 
-
 import domain.Producto;
+import java.math.BigDecimal;
+
 /**
  *
  * @author ssanc
@@ -40,7 +37,7 @@ public class ItemCarrito {
         this.cantidad = cantidad;
     }
 
-    public double getSubtotal() {
-        return producto.getPrecio() * cantidad;
+    public BigDecimal getSubtotal() {
+        return producto.getPrecio().multiply(BigDecimal.valueOf(cantidad));
     }
 }

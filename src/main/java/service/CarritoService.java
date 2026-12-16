@@ -1,4 +1,3 @@
-
 package service;
 
 import dao.ProductoRepository;
@@ -7,6 +6,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.math.BigDecimal;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -110,14 +110,11 @@ public class CarritoService {
         return obtenerCarrito(usuarioId);
     }
 
-    public double calcularTotal(Integer usuarioId) {
-
-        double total = 0;
-
+    public BigDecimal calcularTotal(Integer usuarioId) {
+        BigDecimal total = BigDecimal.ZERO;
         for (ItemCarrito item : obtenerCarrito(usuarioId)) {
-            total += item.getSubtotal();
+            total = total.add(item.getSubtotal());
         }
-
         return total;
     }
 

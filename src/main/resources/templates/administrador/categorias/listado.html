@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+    <head th:replace="~{administrador/fragmentos :: head('Administrar categorías')}">
+    </head>
+
+    <body>
+
+        <div th:replace="~{administrador/fragmentos :: menu}"></div>
+
+        <main class="container my-5">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+                <div>
+                    <h2 class="mb-1">Administrar categorías</h2>
+                    <p class="text-muted mb-0">
+                        Consulta y organiza las categorías de la tienda.
+                    </p>
+                </div>
+
+                <a th:href="@{/categoria/nuevo(desdeAdmin=true)}"
+                   class="btn btn-primary">
+                    <i class="fa-solid fa-plus me-1"></i>
+                    Nueva categoría
+                </a>
+
+            </div>
+
+            <!-- Resumen -->
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body">
+                            <p class="text-muted mb-1">Categorías registradas</p>
+                            <h3 class="fw-bold mb-0"
+                                th:text="${totalCategorias}">0</h3>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Mensajes -->
+            <div th:if="${mensajeCategoria != null}"
+                 class="alert alert-success alert-dismissible fade show">
+                <span th:text="${mensajeCategoria}"></span>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+
+            <div th:if="${errorCategoria != null}"
+                 class="alert alert-warning alert-dismissible fade show">
+                <span th:text="${errorCategoria}"></span>
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+
+            <!-- Tabla -->
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body">
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle mb-0">
+
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nombre</th>
+                                    <th>Descripción</th>
+                                    <th class="text-center">Acciones</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <tr th:each="categoria : ${categorias}">
+
+                                    <td th:text="${categoria.id}">1</td>
+
+                                    <td class="fw-semibold"
+                                        th:text="${categoria.nombre}">
+                                        Categoría
+                                    </td>
+
+                                    <td th:text="${categoria.descripcion}">
+                                        Descripción
+                                    </td>
+
+                                    <td class="text-center">
+
+                                        <a th:href="@{/categoria/modificar/{id}(id=${categoria.id},desdeAdmin=true)}"
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="fa-solid fa-pen"></i>
+                                            Editar
+                                        </a>
+
+                                        <form th:action="@{/categoria/eliminar/{id}(id=${categoria.id})}"
+                                              method="post"
+                                              class="d-inline"
+                                              onsubmit="return confirm('¿Estás seguro de eliminar esta categoría?');">
+
+                                            <input type="hidden"
+                                                   name="desdeAdmin"
+                                                   value="true">
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger">
+                                                <i class="fa-solid fa-trash"></i>
+                                                Eliminar
+                                            </button>
+
+                                        </form>
+
+                                    </td>
+
+                                </tr>
+
+                                <tr th:if="${#lists.isEmpty(categorias)}">
+                                    <td colspan="4"
+                                        class="text-center text-muted py-4">
+                                        No hay categorías registradas.
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
+
+        <div th:replace="~{administrador/fragmentos :: scripts}"></div>
+
+    </body>
+</html>

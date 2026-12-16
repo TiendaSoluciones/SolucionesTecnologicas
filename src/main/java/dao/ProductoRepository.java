@@ -41,4 +41,6 @@ public interface ProductoRepository extends JpaRepository<Producto, Integer> {
 // Buscar inactivos por nombre dentro de una categoría
     List<Producto> findByCategoriaIdAndActivoFalseAndNombreContainingIgnoreCase(
             Integer idCategoria, String nombre);
+
+    boolean existsByCategoria_Id(Integer categoriaId);
 }

@@ -25,8 +25,7 @@ public class CategoriaController {
     private boolean validarAcceso(HttpSession session) {
         String rol = (String) session.getAttribute("usuarioRol");
 
-        return "Administrador".equals(rol)
-                || "Moderador".equals(rol);
+        return "Administrador".equals(rol);
     }
 
     @GetMapping("/categoria/listado")
@@ -54,53 +53,124 @@ public class CategoriaController {
         return "redirect:/producto/listado";
     }
 
-    @GetMapping("/categoria/nuevo")
-    public String nuevo(Categoria categoria, HttpSession session) {
-        if (!validarAcceso(session)) {
-            return "redirect:/producto/listado";
-        }
-        return "categoria/modifica";
-    }
-
-    @PostMapping("/categoria/guardar")
-    public String guardar(Categoria categoria, HttpSession session) {
-        if (!validarAcceso(session)) {
-            return "redirect:/producto/listado";
-        }
-        categoriaService.guardarCategoria(categoria);
-        return "redirect:/categoria/listado";
-    }
-
-    @GetMapping("/categoria/modificar/{id}")
-    public String modificar(
-            @PathVariable Integer id,
+    @GetMapping("/administrador/categorias")
+    public String administrarCategorias(
             Model model,
             HttpSession session) {
 
         if (!validarAcceso(session)) {
             return "redirect:/producto/listado";
         }
-        Categoria categoria = categoriaService.buscarCategoria(id);
-        model.addAttribute("categoria", categoria);
-        return "categoria/modifica";
+
+        var categorias = categoriaService.listarCategorias();
+
+        model.addAttribute("categorias", categorias);
+        model.addAttribute("totalCategorias", categorias.size());
+
+        return "administrador/categorias/listado";
     }
 
-    @GetMapping("/categoria/eliminar/{id}")
-    public String eliminar(
-            @PathVariable Integer id,
+    @GetMapping("/categoria/nuevo")
+    public String nuevo(
+            Categoria categoria,
+            @RequestParam(required = false, defaultValue = "false") boolean desdeAdmin,
+            Model model,
             HttpSession session) {
 
         if (!validarAcceso(session)) {
             return "redirect:/producto/listado";
         }
-        categoriaService.eliminarCategoria(id);
+
+        model.addAttribute("desdeAdmin", desdeAdmin);
+
+        return "categoria/modifica";
+    }
+
+    @PostMapping("/categoria/guardar")
+    public String guardar(
+            Categoria categoria,
+            @RequestParam(required = false, defaultValue = "false") boolean desdeAdmin,
+            HttpSession session) {
+
+        if (!validarAcceso(session)) {
+            return "redirect:/producto/listado";
+        }
+
+        categoriaService.guardarCategoria(categoria);
+
+        if (desdeAdmin) {
+            return "redirect:/administrador/categorias";
+        }
+
         return "redirect:/categoria/listado";
     }
 
-    /**
-     * El catálogo por categoría usa el mismo listado con filtros,
-     * dejando la categoría preseleccionada.
-     */
+    @GetMapping("/categoria/modificar/{id}")
+    public String modificar(
+            @PathVariable Integer id,
+            @RequestParam(required = false, defaultValue = "false") boolean desdeAdmin,
+            Model model,
+            HttpSession session) {
+
+        if (!validarAcceso(session)) {
+            return "redirect:/producto/listado";
+        }
+
+        Categoria categoria = categoriaService.buscarCategoria(id);
+
+        if (categoria == null) {
+            return desdeAdmin
+                    ? "redirect:/administrador/categorias"
+                    : "redirect:/categoria/listado";
+        }
+
+        model.addAttribute("categoria", categoria);
+        model.addAttribute("desdeAdmin", desdeAdmin);
+
+        return "categoria/modifica";
+    }
+
+    @PostMapping("/categoria/eliminar/{id}")
+    public String eliminar(
+            @PathVariable Integer id,
+            @RequestParam(required = false, defaultValue = "false") boolean desdeAdmin,
+            HttpSession session,
+            RedirectAttributes redirectAttributes) {
+
+        if (!validarAcceso(session)) {
+            return "redirect:/producto/listado";
+        }
+
+        Categoria categoria = categoriaService.buscarCategoria(id);
+
+        if (categoria == null) {
+
+            redirectAttributes.addFlashAttribute(
+                    "errorCategoria",
+                    "La categoría que intenta eliminar no existe.");
+
+        } else if (productoService.tieneProductosEnCategoria(id)) {
+
+            redirectAttributes.addFlashAttribute(
+                    "errorCategoria",
+                    "No se puede eliminar esta categoría porque tiene productos asociados.");
+
+        } else {
+
+            categoriaService.eliminarCategoria(id);
+
+            redirectAttributes.addFlashAttribute(
+                    "mensajeCategoria",
+                    "La categoría se eliminó correctamente.");
+        }
+
+        if (desdeAdmin) {
+            return "redirect:/administrador/categorias";
+        }
+
+        return "redirect:/categoria/listado";
+    }
+
     @GetMapping("/categoria/productos/{id}")
     public String productosPorCategoria(
             @PathVariable Integer id,

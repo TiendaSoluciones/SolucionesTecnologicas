@@ -1,5 +1,6 @@
 package domain;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -7,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -20,7 +22,10 @@ public class Reparacion {
     private String problemaReportado;
     private String diagnostico;
     private String resultadoTecnico;
-    private Double costo;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal costo;
+
     private String estado;
     private LocalDateTime fechaSolicitud;
     private String nombreCliente;
@@ -73,11 +78,11 @@ public class Reparacion {
         this.resultadoTecnico = resultadoTecnico;
     }
 
-    public Double getCosto() {
+    public BigDecimal getCosto() {
         return costo;
     }
 
-    public void setCosto(Double costo) {
+    public void setCosto(BigDecimal costo) {
         this.costo = costo;
     }
 
@@ -136,5 +141,4 @@ public class Reparacion {
     public void setTelefonoCliente(String telefonoCliente) {
         this.telefonoCliente = telefonoCliente;
     }
-
 }

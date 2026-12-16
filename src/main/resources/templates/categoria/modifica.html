@@ -85,6 +85,7 @@
                       method="post">
 
                     <input type="hidden" th:field="*{id}">
+                    <input type="hidden" name="desdeAdmin" th:value="${desdeAdmin}">
 
                     <div class="mb-4">
 
@@ -121,7 +122,7 @@
 
                     <div class="d-flex justify-content-between flex-wrap gap-2">
 
-                        <a th:href="@{/categoria/listado}"
+                        <a th:href="${desdeAdmin} ? @{/administrador/categorias} : @{/categoria/listado}"
                            class="btn btn-outline-secondary px-4"
                            th:text="#{categoria.cancelar}">
                             Cancelar

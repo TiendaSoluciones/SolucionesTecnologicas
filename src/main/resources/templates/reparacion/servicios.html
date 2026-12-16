@@ -142,7 +142,8 @@
 
                 </div>
 
-                <div class="col-md-12 text-center mt-5">
+                <div class="col-md-12 text-center mt-5"
+                     th:if="${session.usuarioRol == 'Cliente'}">
 
                     <h4 class="titulo" th:text="#{servicios.necesitas}">
                         ¿Necesitas una reparación?

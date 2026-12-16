@@ -1,5 +1,6 @@
 package domain;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -7,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 
 @Entity
 @Table(name = "producto")
@@ -18,7 +20,10 @@ public class Producto {
 
     private String nombre;
     private String descripcion;
-    private double precio;
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal precio;
+
     private int existencia;
     private boolean activo;
     private String imagen;
@@ -54,11 +59,11 @@ public class Producto {
         this.descripcion = descripcion;
     }
 
-    public double getPrecio() {
+    public BigDecimal getPrecio() {
         return precio;
     }
 
-    public void setPrecio(double precio) {
+    public void setPrecio(BigDecimal precio) {
         this.precio = precio;
     }
 
@@ -93,7 +98,4 @@ public class Producto {
     public void setCategoria(Categoria categoria) {
         this.categoria = categoria;
     }
-    
-    
-
 }

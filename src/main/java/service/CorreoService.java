@@ -14,6 +14,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.HtmlUtils;
+import java.math.BigDecimal;
 
 @Service
 public class CorreoService {
@@ -77,7 +78,8 @@ public class CorreoService {
         for (DetallePedido detalle : detalles) {
             String nombre = detalle.getProducto() == null
                     ? "Producto" : escapar(detalle.getProducto().getNombre());
-            double subtotal = detalle.getPrecioUnitario() * detalle.getCantidad();
+            BigDecimal subtotal = detalle.getPrecioUnitario()
+                    .multiply(BigDecimal.valueOf(detalle.getCantidad()));
             html.append("<tr><td style='padding:10px;border-bottom:1px solid #eee;'>")
                     .append(nombre).append("</td>");
             html.append("<td style='padding:10px;text-align:center;border-bottom:1px solid #eee;'>")
@@ -91,7 +93,7 @@ public class CorreoService {
         html.append("</tbody></table>");
         html.append("<h2 style='text-align:right;color:#198754;margin-top:24px;'>Total: ₡")
                 .append(moneda.format(pedido.getTotal())).append("</h2>");
-        html.append("<p style='margin-top:28px;color:#6c757d;font-size:13px;'>Este correo fue generado automáticamente por TechShop. Conserva este mensaje como comprobante de tu compra.</p>");
+        html.append("<p style='margin-top:28px;color:#6c757d;font-size:13px;'>Este correo fue generado automáticamente por Soluciones Tecnológicas. Conserva este mensaje como comprobante de tu compra.</p>");
         html.append("</div></div></body></html>");
         return html.toString();
     }

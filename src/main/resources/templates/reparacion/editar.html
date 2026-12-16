@@ -163,6 +163,9 @@
                     <input type="hidden"
                            name="id"
                            th:value="${reparacion.id}">
+                    <input type="hidden"
+                           name="desdeAdmin"
+                           th:value="${desdeAdmin}">
 
                     <div class="mb-3">
 
@@ -278,7 +281,7 @@
                     <div class="d-flex justify-content-between
                          flex-wrap gap-2">
 
-                        <a th:href="@{/reparacion/gestionar}"
+                        <a th:href="${desdeAdmin} ? @{/administrador/reparaciones} : @{/reparacion/gestionar}"
                            class="btn btn-outline-secondary"
                            th:text="#{reparacion.cancelar}">
                             Cancelar

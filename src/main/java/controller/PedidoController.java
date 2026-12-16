@@ -3,33 +3,34 @@ package controller;
 import domain.Pedido;
 import domain.DetallePedido;
 import domain.Usuario;
+import domain.Producto;
 import service.PedidoService;
 import service.DetallePedidoService;
 import service.UsuarioService;
 import service.CarritoService;
 import service.ItemCarrito;
+import service.ProductoService;
+import service.CorreoService;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.AddressException;
 import jakarta.mail.internet.InternetAddress;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.MailException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.web.bind.annotation.RequestParam;
-import jakarta.servlet.http.HttpSession;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import java.math.BigDecimal;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import domain.Producto;
-import service.ProductoService;
-import service.CorreoService;
 
 @Controller
 public class PedidoController {
@@ -52,14 +53,16 @@ public class PedidoController {
     @Autowired
     private CorreoService correoService;
 
-    private static final Logger logger = LoggerFactory.getLogger(PedidoController.class);
+    private static final Logger logger
+            = LoggerFactory.getLogger(PedidoController.class);
 
     @GetMapping("/pedido/listado")
     public String listado(
             HttpSession session,
             Model model) {
 
-        Integer usuarioId = (Integer) session.getAttribute("usuarioId");
+        Integer usuarioId
+                = (Integer) session.getAttribute("usuarioId");
 
         if (usuarioId == null) {
             return "redirect:/login";
@@ -74,28 +77,24 @@ public class PedidoController {
 
         String rol = usuario.getRol().getNombre();
 
-        if (!"Cliente".equals(rol)
-                && !"Moderador".equals(rol)
-                && !"Administrador".equals(rol)) {
-            return "redirect:/";
-        }
-
-        List<Pedido> pedidos = pedidoService.listarPedidos();
-
         if ("Cliente".equals(rol)) {
 
-            List<Pedido> pedidosCliente = new ArrayList<>();
+            model.addAttribute(
+                    "pedidos",
+                    pedidoService.listarPedidosPorCliente(usuarioId)
+            );
 
-            for (Pedido pedido : pedidos) {
-                if (pedido.getCliente().getId().equals(usuarioId)) {
-                    pedidosCliente.add(pedido);
-                }
-            }
+        } else if ("Administrador".equals(rol)) {
 
-            pedidos = pedidosCliente;
+            model.addAttribute(
+                    "pedidos",
+                    pedidoService.listarPedidos()
+            );
+
+        } else {
+
+            return "redirect:/";
         }
-
-        model.addAttribute("pedidos", pedidos);
 
         return "pedido/listado";
     }
@@ -106,7 +105,8 @@ public class PedidoController {
             HttpSession session,
             Model model) {
 
-        Integer usuarioId = (Integer) session.getAttribute("usuarioId");
+        Integer usuarioId
+                = (Integer) session.getAttribute("usuarioId");
 
         if (usuarioId == null) {
             return "redirect:/login";
@@ -129,27 +129,19 @@ public class PedidoController {
 
         if ("Cliente".equals(rol)) {
 
-            if (!pedido.getCliente().getId().equals(usuarioId)) {
+            if (pedido.getCliente() == null
+                    || !pedido.getCliente().getId().equals(usuarioId)) {
+
                 return "redirect:/pedido/listado";
             }
 
-        } else if (!"Moderador".equals(rol)
-                && !"Administrador".equals(rol)) {
+        } else if (!"Administrador".equals(rol)) {
 
             return "redirect:/";
         }
 
-        List<DetallePedido> todosLosDetalles
-                = detallePedidoService.listarDetalles();
-
-        List<DetallePedido> detallesPedido = new ArrayList<>();
-
-        for (DetallePedido detalle : todosLosDetalles) {
-
-            if (detalle.getPedido().getId().equals(id)) {
-                detallesPedido.add(detalle);
-            }
-        }
+        List<DetallePedido> detallesPedido
+                = detallePedidoService.listarDetallesPorPedido(id);
 
         model.addAttribute("pedido", pedido);
         model.addAttribute("detalles", detallesPedido);
@@ -164,17 +156,29 @@ public class PedidoController {
             HttpSession session,
             RedirectAttributes redirectAttributes) {
 
-        correoCliente = correoCliente == null ? "" : correoCliente.trim();
+        correoCliente = correoCliente == null
+                ? ""
+                : correoCliente.trim();
+
         try {
-            InternetAddress direccion = new InternetAddress(correoCliente);
+
+            InternetAddress direccion
+                    = new InternetAddress(correoCliente);
+
             direccion.validate();
+
         } catch (AddressException ex) {
+
             redirectAttributes.addFlashAttribute(
-                    "error", "Ingrese una dirección de correo válida.");
+                    "error",
+                    "Ingrese una dirección de correo válida."
+            );
+
             return "redirect:/carrito/listado";
         }
 
-        Integer usuarioId = (Integer) session.getAttribute("usuarioId");
+        Integer usuarioId
+                = (Integer) session.getAttribute("usuarioId");
 
         if (usuarioId == null) {
             return "redirect:/login";
@@ -195,18 +199,25 @@ public class PedidoController {
                 = carritoService.obtenerItems(usuarioId);
 
         if (items.isEmpty()) {
+
             redirectAttributes.addFlashAttribute(
-                    "error", "El carrito está vacío.");
+                    "error",
+                    "El carrito está vacío."
+            );
 
             return "redirect:/carrito/listado";
         }
 
         List<Producto> productosActuales = new ArrayList<>();
 
+        boolean preciosActualizados = false;
+
         for (ItemCarrito item : items) {
 
-            Producto productoActual = productoService.buscarProducto(
-                    item.getProducto().getId());
+            Producto productoActual
+                    = productoService.buscarProducto(
+                            item.getProducto().getId()
+                    );
 
             if (productoActual == null
                     || !productoActual.isActivo()
@@ -214,19 +225,52 @@ public class PedidoController {
 
                 redirectAttributes.addFlashAttribute(
                         "error",
-                        "Uno de los productos ya no tiene suficiente existencia.");
+                        "Uno de los productos ya no tiene suficiente existencia."
+                );
 
                 return "redirect:/carrito/listado";
             }
 
+            if (item.getProducto().getPrecio().compareTo(
+                    productoActual.getPrecio()) != 0) {
+
+                preciosActualizados = true;
+            }
+
+            item.setProducto(productoActual);
+
             productosActuales.add(productoActual);
+        }
+
+        if (preciosActualizados) {
+
+            redirectAttributes.addFlashAttribute(
+                    "advertenciaPrecio",
+                    "El precio de uno o varios productos cambió. "
+                    + "Revisá el nuevo total antes de confirmar tu compra."
+            );
+
+            return "redirect:/carrito/listado";
+        }
+
+        BigDecimal totalPedido = BigDecimal.ZERO;
+
+        for (int i = 0; i < items.size(); i++) {
+
+            ItemCarrito item = items.get(i);
+            Producto productoActual = productosActuales.get(i);
+
+            BigDecimal subtotal = productoActual.getPrecio()
+                    .multiply(BigDecimal.valueOf(item.getCantidad()));
+
+            totalPedido = totalPedido.add(subtotal);
         }
 
         Pedido pedido = new Pedido();
 
         pedido.setCliente(cliente);
         pedido.setFechaPedido(LocalDateTime.now());
-        pedido.setTotal(carritoService.calcularTotal(usuarioId));
+        pedido.setTotal(totalPedido);
         pedido.setEstado("Pendiente");
 
         pedidoService.guardarPedido(pedido);
@@ -239,7 +283,8 @@ public class PedidoController {
             Producto productoActual = productosActuales.get(i);
 
             productoActual.setExistencia(
-                    productoActual.getExistencia() - item.getCantidad());
+                    productoActual.getExistencia() - item.getCantidad()
+            );
 
             productoService.guardarProducto(productoActual);
 
@@ -251,28 +296,54 @@ public class PedidoController {
             detalle.setPrecioUnitario(productoActual.getPrecio());
 
             detallePedidoService.guardarDetalle(detalle);
+
             detallesFactura.add(detalle);
         }
 
         boolean facturaEnviada = false;
+
         try {
-            correoService.enviarFactura(correoCliente, pedido, detallesFactura);
+
+            correoService.enviarFactura(
+                    correoCliente,
+                    pedido,
+                    detallesFactura
+            );
+
             facturaEnviada = true;
-        } catch (MessagingException | MailException | IllegalStateException ex) {
-            logger.error("El pedido #{} se registró, pero no se pudo enviar la factura a {}",
-                    pedido.getId(), correoCliente, ex);
+
+        } catch (MessagingException
+                | MailException
+                | IllegalStateException ex) {
+
+            logger.error(
+                    "El pedido #{} se registró, pero no se pudo enviar la factura a {}",
+                    pedido.getId(),
+                    correoCliente,
+                    ex
+            );
         }
 
         carritoService.vaciarCarrito(usuarioId);
 
         if (facturaEnviada) {
+
             redirectAttributes.addFlashAttribute(
-                    "mensaje", "¡Tu pedido se registró correctamente y la factura fue enviada al correo indicado!");
+                    "mensaje",
+                    "¡Tu pedido se registró correctamente y la factura fue enviada al correo indicado!"
+            );
+
         } else {
+
             redirectAttributes.addFlashAttribute(
-                    "mensaje", "¡Tu pedido se registró correctamente!");
+                    "mensaje",
+                    "¡Tu pedido se registró correctamente!"
+            );
+
             redirectAttributes.addFlashAttribute(
-                    "advertenciaCorreo", "No se pudo enviar la factura. El pedido quedó registrado; revise la configuración de Gmail o vuelva a intentarlo.");
+                    "advertenciaCorreo",
+                    "No se pudo enviar la factura. El pedido quedó registrado; revise la configuración de Gmail o vuelva a intentarlo."
+            );
         }
 
         return "redirect:/pedido/listado";

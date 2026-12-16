@@ -1,5 +1,6 @@
 package domain;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -7,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -18,7 +20,10 @@ public class Pedido {
     private Integer id;
 
     private LocalDateTime fechaPedido;
-    private double total;
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal total;
+
     private String estado;
 
     @ManyToOne
@@ -44,11 +49,11 @@ public class Pedido {
         this.fechaPedido = fechaPedido;
     }
 
-    public double getTotal() {
+    public BigDecimal getTotal() {
         return total;
     }
 
-    public void setTotal(double total) {
+    public void setTotal(BigDecimal total) {
         this.total = total;
     }
 
@@ -67,6 +72,4 @@ public class Pedido {
     public void setCliente(Usuario cliente) {
         this.cliente = cliente;
     }
-
-    
 }

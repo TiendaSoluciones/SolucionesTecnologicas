@@ -1,6 +1,8 @@
+
 package controller;
 
 import jakarta.servlet.http.HttpSession;
+import java.math.BigDecimal;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -13,8 +15,12 @@ public class CarritoModelAdvice {
     private CarritoService carritoService;
 
     @ModelAttribute("totalCarritoMenu")
-    public double totalCarritoMenu(HttpSession session) {
+    public BigDecimal totalCarritoMenu(HttpSession session) {
+
         Integer usuarioId = (Integer) session.getAttribute("usuarioId");
-        return usuarioId == null ? 0.0 : carritoService.calcularTotal(usuarioId);
+
+        return usuarioId == null
+                ? BigDecimal.ZERO
+                : carritoService.calcularTotal(usuarioId);
     }
 }

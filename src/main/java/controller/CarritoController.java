@@ -1,4 +1,3 @@
-
 package controller;
 
 import domain.Producto;
@@ -31,6 +30,10 @@ public class CarritoController {
             return "redirect:/login";
         }
 
+        if (!"Cliente".equals(session.getAttribute("usuarioRol"))) {
+            return "redirect:/";
+        }
+
         model.addAttribute(
                 "detalles",
                 carritoService.obtenerItems(usuarioId)
@@ -60,6 +63,10 @@ public class CarritoController {
 
         if (usuarioId == null) {
             return "redirect:/login";
+        }
+
+        if (!"Cliente".equals(session.getAttribute("usuarioRol"))) {
+            return "redirect:/";
         }
 
         Producto producto = productoService.buscarProducto(idProducto);
@@ -94,6 +101,10 @@ public class CarritoController {
             return "redirect:/login";
         }
 
+        if (!"Cliente".equals(session.getAttribute("usuarioRol"))) {
+            return "redirect:/";
+        }
+
         carritoService.eliminarProducto(usuarioId, idProducto);
 
         return "redirect:/carrito/listado";
@@ -109,6 +120,10 @@ public class CarritoController {
 
         if (usuarioId == null) {
             return "redirect:/login";
+        }
+
+        if (!"Cliente".equals(session.getAttribute("usuarioRol"))) {
+            return "redirect:/";
         }
 
         carritoService.actualizarCantidad(

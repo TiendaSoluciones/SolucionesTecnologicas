@@ -1,15 +1,153 @@
+
 <!DOCTYPE html>
-<!--
-Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
-Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
--->
-<html>
-    <head>
-        <title>TODO supply a title</title>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="es"
+      th:lang="${#locale.language}"
+      xmlns:th="http://www.thymeleaf.org">
+
+    <head th:replace="~{administrador/fragmentos :: head('Panel administrativo')}">
     </head>
+
     <body>
-        <div>TODO write content</div>
+
+        <div th:replace="~{administrador/fragmentos :: menu}"></div>
+
+        <main class="container my-5">
+
+            <div class="mb-4">
+                <h2 class="fw-bold mb-1">Panel administrativo</h2>
+
+                <p class="text-muted mb-0">
+                    Resumen general del sistema.
+                </p>
+            </div>
+
+            <div class="row g-4">
+
+                <!-- Usuarios -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <i class="fa-solid fa-users fa-2x text-primary mb-3"></i>
+
+                            <h5 class="text-muted">Usuarios registrados</h5>
+
+                            <h2 class="fw-bold"
+                                th:text="${totalUsuarios}">0</h2>
+
+                            <a th:href="@{/administrador/usuarios}"
+                               class="text-decoration-none small">
+                                Ver usuarios
+                                <i class="fa-solid fa-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Clientes -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <i class="fa-solid fa-user fa-2x text-success mb-3"></i>
+
+                            <h5 class="text-muted">Clientes</h5>
+
+                            <h2 class="fw-bold"
+                                th:text="${totalClientes}">0</h2>
+
+                            <a th:href="@{/administrador/usuarios}"
+                               class="text-decoration-none small">
+                                Ver usuarios
+                                <i class="fa-solid fa-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Técnicos -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <i class="fa-solid fa-screwdriver-wrench fa-2x text-warning mb-3"></i>
+
+                            <h5 class="text-muted">Técnicos</h5>
+
+                            <h2 class="fw-bold"
+                                th:text="${totalTecnicos}">0</h2>
+
+                            <a th:href="@{/administrador/usuarios}"
+                               class="text-decoration-none small">
+                                Ver usuarios
+                                <i class="fa-solid fa-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Productos -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <i class="fa-solid fa-box fa-2x text-info mb-3"></i>
+
+                            <h5 class="text-muted">Productos</h5>
+
+                            <h2 class="fw-bold"
+                                th:text="${totalProductos}">0</h2>
+
+                            <a th:href="@{/administrador/productos}"
+                               class="text-decoration-none small">
+                                Ver productos
+                                <i class="fa-solid fa-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Categorías -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <i class="fa-solid fa-tags fa-2x text-secondary mb-3"></i>
+
+                            <h5 class="text-muted">Categorías</h5>
+
+                            <h2 class="fw-bold"
+                                th:text="${totalCategorias}">0</h2>
+
+                            <a th:href="@{/administrador/categorias}"
+                               class="text-decoration-none small">
+                                Ver categorías
+                                <i class="fa-solid fa-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reparaciones -->
+                <div class="col-md-6 col-lg-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <i class="fa-solid fa-toolbox fa-2x text-danger mb-3"></i>
+
+                            <h5 class="text-muted">Reparaciones</h5>
+
+                            <h2 class="fw-bold"
+                                th:text="${totalReparaciones}">0</h2>
+
+                            <a th:href="@{/administrador/reparaciones}"
+                               class="text-decoration-none small">
+                                Ver reparaciones
+                                <i class="fa-solid fa-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+
+        <div th:replace="~{administrador/fragmentos :: scripts}"></div>
+
     </body>
 </html>

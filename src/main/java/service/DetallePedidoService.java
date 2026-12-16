@@ -1,3 +1,4 @@
+
 package service;
 
 import dao.DetallePedidoRepository;
@@ -12,19 +13,11 @@ public class DetallePedidoService {
     @Autowired
     private DetallePedidoRepository detallePedidoRepository;
 
-    public List<DetallePedido> listarDetalles() {
-        return detallePedidoRepository.findAll();
-    }
-
-    public DetallePedido buscarDetalle(Integer id) {
-        return detallePedidoRepository.findById(id).orElse(null);
+    public List<DetallePedido> listarDetallesPorPedido(Integer pedidoId) {
+        return detallePedidoRepository.findByPedido_Id(pedidoId);
     }
 
     public void guardarDetalle(DetallePedido detallePedido) {
         detallePedidoRepository.save(detallePedido);
-    }
-
-    public void eliminarDetalle(Integer id) {
-        detallePedidoRepository.deleteById(id);
     }
 }

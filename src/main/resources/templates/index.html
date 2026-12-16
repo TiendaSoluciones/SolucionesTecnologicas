@@ -111,7 +111,9 @@
                     Encuentra productos tecnológicos y soluciones para tus necesidades.
                 </p>
 
-                <a th:href="@{/producto/listado}" class="btn-catalogo">
+                <a th:if="${session.usuarioRol != 'Técnico'}"
+                   th:href="@{/producto/listado}"
+                   class="btn-catalogo">
 
                     <span th:text="#{inicio.explorar}">
                         Explorar productos
@@ -124,7 +126,8 @@
             </div>
 
         </section>
-        <section class="container my-5">
+        <section class="container my-5"
+                 th:if="${session.usuarioRol != 'Técnico'}">
 
             <div class="text-center mb-4">
 

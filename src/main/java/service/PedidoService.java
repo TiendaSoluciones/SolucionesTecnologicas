@@ -13,7 +13,11 @@ public class PedidoService {
     private PedidoRepository pedidoRepository;
 
     public List<Pedido> listarPedidos() {
-        return pedidoRepository.findAll();
+        return pedidoRepository.findAllByOrderByFechaPedidoDesc();
+    }
+
+    public List<Pedido> listarPedidosPorCliente(Integer clienteId) {
+        return pedidoRepository.findByCliente_IdOrderByFechaPedidoDesc(clienteId);
     }
 
     public Pedido buscarPedido(Integer id) {
@@ -22,9 +26,5 @@ public class PedidoService {
 
     public void guardarPedido(Pedido pedido) {
         pedidoRepository.save(pedido);
-    }
-
-    public void eliminarPedido(Integer id) {
-        pedidoRepository.deleteById(id);
     }
 }

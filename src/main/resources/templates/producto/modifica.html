@@ -76,6 +76,7 @@
 
                     <input type="hidden" th:field="*{id}">
                     <input type="hidden" name="categoriaId" th:value="${categoriaId}">
+                    <input type="hidden" name="desdeAdmin" th:value="${desdeAdmin}">
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
@@ -133,8 +134,10 @@
                     </div>
 
                     <div class="d-flex justify-content-between flex-wrap gap-2">
-                        <a th:href="@{/producto/listado}"
-                           class="btn btn-outline-secondary px-4">Cancelar</a>
+                        <a th:href="${desdeAdmin} ? @{/administrador/productos} : @{/producto/listado}"
+                           class="btn btn-outline-secondary px-4">
+                            Cancelar
+                        </a>
 
                         <button type="submit" class="btn btn-principal px-4">
                             Guardar producto
