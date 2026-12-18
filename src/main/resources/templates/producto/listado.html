@@ -455,7 +455,7 @@
                             </h5>
 
                             <p class="text-muted small mb-2"
-                               th:text="${p.categoria != null ? p.categoria.nombre : #messages.msg('catalogo.sin.categoria')}">
+                               th:text="${p.categoria != null ? (p.categoria.nombre == 'Celulares' ? #messages.msg('categoria.celulares') : p.categoria.nombre == 'Computadoras' ? #messages.msg('categoria.computadoras') : p.categoria.nombre == 'Accesorios' ? #messages.msg('categoria.accesorios') : p.categoria.nombre == 'Periféricos' ? #messages.msg('categoria.perifericos') : p.categoria.nombre == 'Almacenamientos' ? #messages.msg('categoria.almacenamientos') : p.categoria.nombre) : #messages.msg('catalogo.sin.categoria')}">
                                 Categoría
                             </p>
 

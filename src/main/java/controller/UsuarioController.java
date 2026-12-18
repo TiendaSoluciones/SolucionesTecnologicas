@@ -233,11 +233,37 @@ public class UsuarioController {
             return "redirect:/login";
         }
 
-        Usuario usuarioCorreo = usuarioService.buscarPorCorreo(
-                datos.getCorreo().trim().toLowerCase()
-        );
+        String nombre = datos.getNombreCompleto();
+        if (nombre == null || nombre.trim().length() < 3
+                || nombre.trim().length() > 100) {
+            redirectAttributes.addFlashAttribute(
+                    "error", mensaje("perfil.error.nombre")
+            );
+            return "redirect:/usuario/perfil";
+        }
 
-        // Comprobar si el correo pertenece a otro usuario
+        String correo = datos.getCorreo();
+        if (correo == null || correo.trim().isEmpty()
+                || correo.trim().length() > 100
+                || !correo.trim().matches(
+                        "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+            redirectAttributes.addFlashAttribute(
+                    "error", mensaje("perfil.error.correo.invalido")
+            );
+            return "redirect:/usuario/perfil";
+        }
+
+        String telefono = datos.getTelefono();
+        if (telefono != null && telefono.trim().length() > 20) {
+            redirectAttributes.addFlashAttribute(
+                    "error", mensaje("perfil.error.telefono")
+            );
+            return "redirect:/usuario/perfil";
+        }
+
+        String correoNormalizado = correo.trim().toLowerCase();
+        Usuario usuarioCorreo = usuarioService.buscarPorCorreo(correoNormalizado);
+
         if (usuarioCorreo != null
                 && !usuarioCorreo.getId().equals(usuario.getId())) {
 
@@ -248,9 +274,9 @@ public class UsuarioController {
             return "redirect:/usuario/perfil";
         }
 
-        usuario.setNombreCompleto(datos.getNombreCompleto());
-        usuario.setCorreo(datos.getCorreo().trim().toLowerCase());
-        usuario.setTelefono(datos.getTelefono());
+        usuario.setNombreCompleto(nombre.trim());
+        usuario.setCorreo(correoNormalizado);
+        usuario.setTelefono(telefono == null ? null : telefono.trim());
 
         usuarioService.actualizarUsuario(usuario);
 

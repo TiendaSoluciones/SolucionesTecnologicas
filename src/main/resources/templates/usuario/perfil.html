@@ -209,22 +209,26 @@
 
                 <hr class="my-4">
 
-                <div class="d-flex justify-content-between
-                     flex-wrap gap-2">
+                <a th:if="${session.usuarioRol != 'Administrador' and session.usuarioRol != 'Técnico'}"
+                   th:href="@{/reparacion/mis-reparaciones}"
+                   class="btn btn-outline-primary"
+                   th:text="#{perfil.mis.reparaciones}">
+                    Mis reparaciones
+                </a>
 
-                    <a th:href="@{/reparacion/mis-reparaciones}"
-                       class="btn btn-outline-primary"
-                       th:text="#{perfil.mis.reparaciones}">
-                        Mis reparaciones
-                    </a>
+                <a th:if="${session.usuarioRol != 'Administrador' and session.usuarioRol != 'Técnico'}"
+                   th:href="@{/reparacion/nueva}"
+                   class="btn btn-outline-success"
+                   th:text="#{perfil.solicitar.reparacion}">
+                    Solicitar reparación
+                </a>
 
-                    <a th:href="@{/reparacion/nueva}"
-                       class="btn btn-outline-success"
-                       th:text="#{perfil.solicitar.reparacion}">
-                        Solicitar reparación
-                    </a>
-
-                </div>
+                <a th:if="${session.usuarioRol == 'Técnico'}"
+                   th:href="@{/reparacion/gestionar}"
+                   class="btn btn-outline-primary"
+                   th:text="#{menu.gestionar}">
+                    Gestionar reparaciones
+                </a>
 
             </div>
 

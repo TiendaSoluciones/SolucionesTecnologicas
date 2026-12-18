@@ -127,7 +127,12 @@
 
                         <div class="categoria-icono">🛍️</div>
 
-                        <h3 th:text="${categoria.nombre}">
+                        <h3 th:text="${categoria.nombre == 'Celulares' ? #messages.msg('categoria.celulares') :
+                            categoria.nombre == 'Computadoras' ? #messages.msg('categoria.computadoras') :
+                            categoria.nombre == 'Accesorios' ? #messages.msg('categoria.accesorios') :
+                            categoria.nombre == 'Periféricos' ? #messages.msg('categoria.perifericos') :
+                            categoria.nombre == 'Almacenamientos' ? #messages.msg('categoria.almacenamientos') :
+                            categoria.nombre}">
                             Nombre de categoría
                         </h3>
 

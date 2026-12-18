@@ -15,7 +15,8 @@
 
                 <a class="navbar-brand fw-bold text-nowrap"
                    style="color: #1455a0;"
-                   th:href="@{/}">
+                   th:href="@{/}"
+                   th:text="#{general.nombre}">
                     Soluciones Tecnológicas
                 </a>
 
@@ -70,7 +71,7 @@
 
                         <ul class="dropdown-menu">
 
-                            <li>
+                            <li th:if="${session.usuarioRol != 'Administrador'}">
                                 <a class="dropdown-item"
                                    th:href="@{/reparacion/mis-reparaciones}">
                                     <i class="fa-solid fa-screwdriver-wrench me-2"></i>
@@ -78,16 +79,12 @@
                                 </a>
                             </li>
 
-                            <li>
+                            <li th:if="${session.usuarioRol != 'Administrador'}">
                                 <a class="dropdown-item"
                                    th:href="@{/pedido/listado}">
                                     <i class="fa-solid fa-box-open me-2"></i>
                                     <span th:text="#{menu.pedidos}">Mis pedidos</span>
                                 </a>
-                            </li>
-
-                            <li th:if="${session.usuarioRol == 'Administrador'}">
-                                <hr class="dropdown-divider">
                             </li>
 
                             <li th:if="${session.usuarioRol == 'Administrador'}">
