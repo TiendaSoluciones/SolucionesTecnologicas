@@ -1,5 +1,8 @@
 package controller;
 
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+
 import domain.Pedido;
 import domain.DetallePedido;
 import domain.Usuario;
@@ -34,6 +37,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class PedidoController {
+
+    @Autowired
+    private MessageSource messageSource;
 
     @Autowired
     private ProductoService productoService;
@@ -171,7 +177,7 @@ public class PedidoController {
 
             redirectAttributes.addFlashAttribute(
                     "error",
-                    "Ingrese una dirección de correo válida."
+                    mensaje("pedido.error.correo")
             );
 
             return "redirect:/carrito/listado";
@@ -202,7 +208,7 @@ public class PedidoController {
 
             redirectAttributes.addFlashAttribute(
                     "error",
-                    "El carrito está vacío."
+                    mensaje("pedido.error.carrito.vacio")
             );
 
             return "redirect:/carrito/listado";
@@ -225,7 +231,7 @@ public class PedidoController {
 
                 redirectAttributes.addFlashAttribute(
                         "error",
-                        "Uno de los productos ya no tiene suficiente existencia."
+                        mensaje("pedido.error.stock")
                 );
 
                 return "redirect:/carrito/listado";
@@ -246,8 +252,7 @@ public class PedidoController {
 
             redirectAttributes.addFlashAttribute(
                     "advertenciaPrecio",
-                    "El precio de uno o varios productos cambió. "
-                    + "Revisá el nuevo total antes de confirmar tu compra."
+                    mensaje("pedido.advertencia.precio")
             );
 
             return "redirect:/carrito/listado";
@@ -330,22 +335,26 @@ public class PedidoController {
 
             redirectAttributes.addFlashAttribute(
                     "mensaje",
-                    "¡Tu pedido se registró correctamente y la factura fue enviada al correo indicado!"
+                    mensaje("pedido.exito.factura")
             );
 
         } else {
 
             redirectAttributes.addFlashAttribute(
                     "mensaje",
-                    "¡Tu pedido se registró correctamente!"
+                    mensaje("pedido.exito.registrado")
             );
 
             redirectAttributes.addFlashAttribute(
                     "advertenciaCorreo",
-                    "No se pudo enviar la factura. El pedido quedó registrado; revise la configuración de Gmail o vuelva a intentarlo."
+                    mensaje("pedido.advertencia.factura")
             );
         }
 
         return "redirect:/pedido/listado";
+    }
+
+    private String mensaje(String clave) {
+        return messageSource.getMessage(clave, null, LocaleContextHolder.getLocale());
     }
 }

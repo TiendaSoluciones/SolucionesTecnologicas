@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="es"
+      th:lang="${#locale.language}"
       xmlns:th="http://www.thymeleaf.org">
 
     <head th:replace="~{administrador/fragmentos :: head('Administrar reparaciones')}">
@@ -13,10 +14,10 @@
         <main class="container my-5">
 
             <div class="mb-4">
-                <h2 class="fw-bold mb-1">Administrar reparaciones</h2>
+                <h2 class="fw-bold mb-1" th:text="#{admin.reparaciones.titulo}">Administrar reparaciones</h2>
 
                 <p class="text-muted mb-0">
-                    Consulta y administra las solicitudes de reparación.
+                    <span th:text="#{admin.reparaciones.descripcion}">Consulta y administra las solicitudes de reparación.</span>
                 </p>
             </div>
 
@@ -26,7 +27,7 @@
                 <div class="col-md-4">
                     <div class="card border-0 shadow-sm">
                         <div class="card-body">
-                            <p class="text-muted mb-1">Reparaciones registradas</p>
+                            <p class="text-muted mb-1" th:text="#{admin.reparaciones.registradas}">Reparaciones registradas</p>
                             <h3 class="fw-bold mb-0"
                                 th:text="${totalReparaciones}">0</h3>
                         </div>
@@ -63,14 +64,14 @@
 
                             <thead class="table-light">
                                 <tr>
-                                    <th>Número</th>
-                                    <th>Cliente</th>
-                                    <th>Teléfono</th>
-                                    <th>Dispositivo</th>
-                                    <th>Problema reportado</th>
-                                    <th>Fecha</th>
-                                    <th>Estado</th>
-                                    <th>Acciones</th>
+                                    <th th:text="#{admin.tabla.numero}">Número</th>
+                                    <th th:text="#{admin.tabla.cliente}">Cliente</th>
+                                    <th th:text="#{admin.tabla.telefono}">Teléfono</th>
+                                    <th th:text="#{admin.tabla.dispositivo}">Dispositivo</th>
+                                    <th th:text="#{admin.tabla.problema}">Problema reportado</th>
+                                    <th th:text="#{admin.tabla.fecha}">Fecha</th>
+                                    <th th:text="#{admin.tabla.estado}">Estado</th>
+                                    <th th:text="#{admin.tabla.acciones}">Acciones</th>
                                 </tr>
                             </thead>
 
@@ -115,7 +116,7 @@
                                               r.estado == 'Reparada' ? 'bg-success' :
                                               r.estado == 'Entregada' ? 'bg-secondary' :
                                               'bg-dark'}"
-                                              th:text="${r.estado}">
+                                              th:text="${r.estado == 'Recibida' ? #messages.msg('reparacion.estado.recibida') : r.estado == 'En revisión' ? #messages.msg('reparacion.estado.revision') : r.estado == 'En reparación' ? #messages.msg('reparacion.estado.reparacion') : r.estado == 'Reparada' ? #messages.msg('reparacion.estado.reparada') : r.estado == 'Entregada' ? #messages.msg('reparacion.estado.entregada') : r.estado}">
                                         </span>
                                     </td>
 
@@ -123,7 +124,7 @@
                                         <a th:href="@{/reparacion/editar/{id}(id=${r.id},desdeAdmin=true)}"
                                            class="btn btn-outline-primary btn-sm">
                                             <i class="fa-solid fa-pen me-1"></i>
-                                            Administrar
+                                            <span th:text="#{admin.accion.administrar}">Administrar</span>
                                         </a>
                                     </td>
 
@@ -139,11 +140,11 @@
                          th:if="${#lists.isEmpty(reparaciones)}">
 
                         <h5 class="text-secondary">
-                            Todavía no hay reparaciones registradas.
+                            <span th:text="#{admin.reparaciones.vacio.titulo}">Todavía no hay reparaciones registradas.</span>
                         </h5>
 
                         <p class="text-muted mb-0">
-                            Cuando se registre una solicitud aparecerá aquí.
+                            <span th:text="#{admin.reparaciones.vacio.descripcion}">Cuando se registre una solicitud aparecerá aquí.</span>
                         </p>
 
                     </div>

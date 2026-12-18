@@ -13,10 +13,10 @@
 
         <main class="container my-5">
 
-            <h2 class="mb-2">Gestión de usuarios</h2>
+            <h2 class="mb-2" th:text="#{admin.usuarios.titulo}">Gestión de usuarios</h2>
 
             <p class="text-muted mb-4">
-                Consulta los usuarios registrados en el sistema.
+                <span th:text="#{admin.usuarios.descripcion}">Consulta los usuarios registrados en el sistema.</span>
             </p>
 
             <div class="card shadow-sm border-0">
@@ -29,12 +29,12 @@
 
                             <thead class="table-light">
                                 <tr>
-                                    <th>ID</th>
-                                    <th>Nombre completo</th>
-                                    <th>Correo</th>
-                                    <th>Teléfono</th>
-                                    <th>Rol</th>
-                                    <th>Acciones</th>
+                                    <th th:text="#{admin.tabla.id}">ID</th>
+                                    <th th:text="#{admin.tabla.nombre.completo}">Nombre completo</th>
+                                    <th th:text="#{admin.tabla.correo}">Correo</th>
+                                    <th th:text="#{admin.tabla.telefono}">Teléfono</th>
+                                    <th th:text="#{admin.tabla.rol}">Rol</th>
+                                    <th th:text="#{admin.tabla.acciones}">Acciones</th>
                                 </tr>
                             </thead>
 
@@ -53,13 +53,13 @@
                                     </td>
 
                                     <td th:text="${usuario.telefono != null and !usuario.telefono.isEmpty()
-                                        ? usuario.telefono : 'No registrado'}">
+                                        ? usuario.telefono : #messages.msg('admin.usuarios.no.registrado')}">
                                         Teléfono
                                     </td>
 
                                     <td>
                                         <span class="badge bg-primary"
-                                              th:text="${usuario.rol.nombre}">
+                                              th:text="${usuario.rol.nombre == 'Cliente' ? #messages.msg('admin.rol.cliente') : usuario.rol.nombre == 'Administrador' ? #messages.msg('admin.rol.administrador') : usuario.rol.nombre == 'Técnico' ? #messages.msg('admin.rol.tecnico') : usuario.rol.nombre}">
                                             Cliente
                                         </span>
                                     </td>
@@ -67,7 +67,7 @@
                                         <a th:href="@{/administrador/usuarios/editar/{id}(id=${usuario.id})}"
                                            class="btn btn-sm btn-outline-primary">
                                             <i class="fa-solid fa-pen-to-square"></i>
-                                            Editar
+                                            <span th:text="#{admin.accion.editar}">Editar</span>
                                         </a>
                                     </td>
 
@@ -76,7 +76,7 @@
                                 <tr th:if="${#lists.isEmpty(usuarios)}">
                                     <td colspan="6"
                                         class="text-center text-muted py-4">
-                                        No hay usuarios registrados.
+                                        <span th:text="#{admin.usuarios.vacio}">No hay usuarios registrados.</span>
                                     </td>
                                 </tr>
 

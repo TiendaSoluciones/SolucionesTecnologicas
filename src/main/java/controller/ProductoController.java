@@ -1,5 +1,8 @@
 package controller;
 
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+
 import domain.Categoria;
 import domain.Producto;
 import java.util.List;
@@ -18,6 +21,9 @@ import jakarta.servlet.http.HttpSession;
 
 @Controller
 public class ProductoController {
+
+    @Autowired
+    private MessageSource messageSource;
 
     @Autowired
     private ProductoService productoService;
@@ -273,16 +279,16 @@ public class ProductoController {
 
         if (producto == null) {
             redirectAttributes.addFlashAttribute(
-                    "errorProducto", "El producto que intenta eliminar no existe.");
+                    "errorProducto", mensaje("producto.error.no.existe"));
         } else if (productoService.tienePedidos(id)) {
             redirectAttributes.addFlashAttribute(
                     "errorProducto",
-                    "No se puede eliminar este producto porque aparece en pedidos registrados. Puede desactivarlo.");
+                    mensaje("producto.error.en.pedidos"));
         } else {
             productoService.eliminarProducto(id);
 
             redirectAttributes.addFlashAttribute(
-                    "mensajeProducto", "El producto se eliminó correctamente.");
+                    "mensajeProducto", mensaje("producto.exito.eliminado"));
         }
 
         if (categoriaId != null) {
@@ -290,5 +296,9 @@ public class ProductoController {
         }
 
         return "redirect:/producto/listado";
+    }
+
+    private String mensaje(String clave) {
+        return messageSource.getMessage(clave, null, LocaleContextHolder.getLocale());
     }
 }

@@ -63,7 +63,8 @@
                            href="#"
                            role="button"
                            data-bs-toggle="dropdown"
-                           aria-expanded="false">
+                           aria-expanded="false"
+                           th:text="#{menu.personal}">
                             Personal
                         </a>
 
@@ -73,7 +74,7 @@
                                 <a class="dropdown-item"
                                    th:href="@{/reparacion/mis-reparaciones}">
                                     <i class="fa-solid fa-screwdriver-wrench me-2"></i>
-                                    Mis reparaciones
+                                    <span th:text="#{menu.reparaciones}">Mis reparaciones</span>
                                 </a>
                             </li>
 
@@ -81,7 +82,7 @@
                                 <a class="dropdown-item"
                                    th:href="@{/pedido/listado}">
                                     <i class="fa-solid fa-box-open me-2"></i>
-                                    Mis pedidos
+                                    <span th:text="#{menu.pedidos}">Mis pedidos</span>
                                 </a>
                             </li>
 
@@ -93,7 +94,7 @@
                                 <a class="dropdown-item"
                                    th:href="@{/administrador/inicio}">
                                     <i class="fa-solid fa-user-shield me-2"></i>
-                                    Administrar
+                                    <span th:text="#{menu.administrar}">Administrar</span>
                                 </a>
                             </li>
 
@@ -206,7 +207,7 @@
 
                             <i class="fa-solid fa-cart-shopping me-1"></i>
 
-                            Ver carrito
+                            <span th:text="#{menu.carrito}">Ver carrito</span>
 
                             <span class="ms-1"
                                   th:text="|₡${#numbers.formatDecimal(totalCarritoMenu, 1, 'COMMA', 2, 'POINT')}|">

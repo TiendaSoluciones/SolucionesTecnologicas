@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Administrar producto | Soluciones Tecnológicas</title>
+        <title th:text="#{producto.formulario.titulo}">Administrar producto | Soluciones Tecnológicas</title>
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
               rel="stylesheet">
         <style>
@@ -50,25 +50,25 @@
 
         <nav class="navbar navbar-expand-lg shadow-sm">
             <div class="container">
-                <a class="navbar-brand" th:href="@{/}">Soluciones Tecnológicas</a>
+                <a class="navbar-brand" th:href="@{/}" th:text="#{general.nombre}">Soluciones Tecnológicas</a>
                 <div class="navbar-nav ms-auto">
-                    <a class="nav-link" th:href="@{/}">Inicio</a>
-                    <a class="nav-link active" th:href="@{/producto/listado}">Productos</a>
-                    <a class="nav-link" th:href="@{/categoria/listado}">Categorías</a>
+                    <a class="nav-link" th:href="@{/}" th:text="#{menu.inicio}">Inicio</a>
+                    <a class="nav-link active" th:href="@{/producto/listado}" th:text="#{producto.titulo}">Productos</a>
+                    <a class="nav-link" th:href="@{/categoria/listado}" th:text="#{categoria.titulo}">Categorías</a>
                 </div>
             </div>
         </nav>
 
         <header class="encabezado">
-            <h1 class="fw-bold">Administrar producto</h1>
-            <p class="mb-0">Registra o actualiza los productos de la tienda.</p>
+            <h1 class="fw-bold" th:text="#{producto.formulario.encabezado}">Administrar producto</h1>
+            <p class="mb-0" th:text="#{producto.formulario.descripcion}">Registra o actualiza los productos de la tienda.</p>
         </header>
 
         <main class="container contenido">
             <div class="formulario">
 
                 <h3 class="fw-bold mb-4" style="color:#174477"
-                    th:text="${producto.id == null ? 'Nuevo producto' : 'Modificar producto'}">
+                    th:text="${producto.id == null ? #messages.msg('producto.formulario.nuevo') : #messages.msg('producto.formulario.modificar')}">
                     Nuevo producto
                 </h3>
 
@@ -80,35 +80,35 @@
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label class="form-label fw-semibold">Nombre</label>
+                            <label class="form-label fw-semibold" th:text="#{producto.nombre}">Nombre</label>
                             <input type="text" class="form-control"
                                    th:field="*{nombre}" maxlength="150" required>
                         </div>
 
                         <div class="col-md-6 mb-3">
-                            <label class="form-label fw-semibold">Precio</label>
+                            <label class="form-label fw-semibold" th:text="#{producto.precio}">Precio</label>
                             <input type="number" class="form-control"
                                    th:field="*{precio}" min="0" step="0.01" required>
                         </div>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Descripción</label>
+                        <label class="form-label fw-semibold" th:text="#{producto.descripcion}">Descripción</label>
                         <textarea class="form-control" rows="4"
                                   th:field="*{descripcion}"></textarea>
                     </div>
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label class="form-label fw-semibold">Existencias</label>
+                            <label class="form-label fw-semibold" th:text="#{producto.existencias}">Existencias</label>
                             <input type="number" class="form-control"
                                    th:field="*{existencia}" min="0" required>
                         </div>
 
                         <div class="col-md-6 mb-3">
-                            <label class="form-label fw-semibold">Categoría</label>
+                            <label class="form-label fw-semibold" th:text="#{producto.categoria}">Categoría</label>
                             <select class="form-select" th:field="*{categoria.id}" required>
-                                <option value="">Seleccione una categoría</option>
+                                <option value="" th:text="#{producto.formulario.seleccione.categoria}">Seleccione una categoría</option>
                                 <option th:each="cat : ${categorias}"
                                         th:value="${cat.id}"
                                         th:text="${cat.nombre}">
@@ -118,28 +118,28 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Ruta o URL de imagen</label>
+                        <label class="form-label fw-semibold" th:text="#{producto.formulario.imagen}">Ruta o URL de imagen</label>
                         <input type="text" class="form-control"
                                th:field="*{imagen}"
-                               placeholder="Ej. https://sitio.com/imagen.jpg">
+                               th:placeholder="#{producto.formulario.placeholder.imagen}">
                         <small class="text-muted">
-                            Ingresa la dirección de la imagen del producto.
+                            <span th:text="#{producto.formulario.ayuda.imagen}">Ingresa la dirección de la imagen del producto.</span>
                         </small>
                     </div>
 
                     <div class="form-check form-switch mb-4">
                         <input class="form-check-input" type="checkbox"
                                th:field="*{activo}">
-                        <label class="form-check-label">Producto activo</label>
+                        <label class="form-check-label" th:text="#{producto.formulario.activo}">Producto activo</label>
                     </div>
 
                     <div class="d-flex justify-content-between flex-wrap gap-2">
                         <a th:href="${desdeAdmin} ? @{/administrador/productos} : @{/producto/listado}"
-                           class="btn btn-outline-secondary px-4">
+                           class="btn btn-outline-secondary px-4" th:text="#{general.cancelar}">
                             Cancelar
                         </a>
 
-                        <button type="submit" class="btn btn-principal px-4">
+                        <button type="submit" class="btn btn-principal px-4" th:text="#{producto.formulario.guardar}">
                             Guardar producto
                         </button>
                     </div>
@@ -150,8 +150,8 @@
 
         <footer>
             <h5>Soluciones Tecnológicas</h5>
-            <p class="mb-0">Tu aliado en tecnología.</p>
-            <small>© 2026 Soluciones Tecnológicas. Todos los derechos reservados.</small>
+            <p class="mb-0" th:text="#{inicio.eslogan}">Tu aliado en tecnología.</p>
+            <small th:text="#{inicio.derechos}">© 2026 Soluciones Tecnológicas. Todos los derechos reservados.</small>
         </footer>
 
     </body>

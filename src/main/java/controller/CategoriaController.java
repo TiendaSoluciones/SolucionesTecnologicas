@@ -1,5 +1,8 @@
 package controller;
 
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+
 import domain.Categoria;
 import jakarta.servlet.http.HttpSession;
 import service.CategoriaService;
@@ -15,6 +18,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class CategoriaController {
+
+    @Autowired
+    private MessageSource messageSource;
 
     @Autowired
     private CategoriaService categoriaService;
@@ -147,13 +153,13 @@ public class CategoriaController {
 
             redirectAttributes.addFlashAttribute(
                     "errorCategoria",
-                    "La categoría que intenta eliminar no existe.");
+                    mensaje("categoria.error.no.existe"));
 
         } else if (productoService.tieneProductosEnCategoria(id)) {
 
             redirectAttributes.addFlashAttribute(
                     "errorCategoria",
-                    "No se puede eliminar esta categoría porque tiene productos asociados.");
+                    mensaje("categoria.error.tiene.productos"));
 
         } else {
 
@@ -161,7 +167,7 @@ public class CategoriaController {
 
             redirectAttributes.addFlashAttribute(
                     "mensajeCategoria",
-                    "La categoría se eliminó correctamente.");
+                    mensaje("categoria.exito.eliminada"));
         }
 
         if (desdeAdmin) {
@@ -192,5 +198,9 @@ public class CategoriaController {
         }
 
         return "redirect:/producto/listado";
+    }
+
+    private String mensaje(String clave) {
+        return messageSource.getMessage(clave, null, LocaleContextHolder.getLocale());
     }
 }

@@ -8,6 +8,8 @@ import service.DispositivoService;
 import service.UsuarioService;
 import java.time.LocalDateTime;
 import java.util.Set;
+import java.util.Locale;
+import org.springframework.context.MessageSource;
 import java.math.BigDecimal;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,6 +44,9 @@ public class ReparacionController {
 
     @Autowired
     private UsuarioService usuarioService;
+
+    @Autowired
+    private MessageSource messageSource;
 
     @GetMapping("/servicios")
     public String servicios() {
@@ -85,7 +90,8 @@ public class ReparacionController {
             @RequestParam(required = false) String nombreCliente,
             @RequestParam(required = false) String telefonoCliente,
             HttpSession session,
-            RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes,
+            Locale locale) {
 
         Usuario usuario = obtenerUsuarioSesion(session);
 
@@ -113,7 +119,7 @@ public class ReparacionController {
 
             redirectAttributes.addFlashAttribute(
                     "error",
-                    "Debes completar todos los campos."
+                    messageSource.getMessage("reparacion.error.campos", null, locale)
             );
 
             return "redirect:/reparacion/nueva";
@@ -135,7 +141,7 @@ public class ReparacionController {
 
                 redirectAttributes.addFlashAttribute(
                         "error",
-                        "Debes ingresar el nombre y teléfono del cliente."
+                        messageSource.getMessage("reparacion.error.cliente", null, locale)
                 );
 
                 return "redirect:/reparacion/nueva";
@@ -177,7 +183,7 @@ public class ReparacionController {
 
         redirectAttributes.addFlashAttribute(
                 "mensaje",
-                "La solicitud de reparación fue registrada correctamente."
+                messageSource.getMessage("reparacion.exito.solicitud", null, locale)
         );
 
         if (esPersonal) {
@@ -302,7 +308,8 @@ public class ReparacionController {
             @RequestParam(required = false) BigDecimal costo,
             @RequestParam(required = false, defaultValue = "false") boolean desdeAdmin,
             HttpSession session,
-            RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes,
+            Locale locale) {
 
         Usuario usuario = obtenerUsuarioSesion(session);
 
@@ -334,7 +341,7 @@ public class ReparacionController {
 
             redirectAttributes.addFlashAttribute(
                     "error",
-                    "El estado seleccionado no es válido."
+                    messageSource.getMessage("reparacion.error.estado", null, locale)
             );
 
             return "redirect:/reparacion/editar/" + id
@@ -345,7 +352,7 @@ public class ReparacionController {
 
             redirectAttributes.addFlashAttribute(
                     "error",
-                    "El costo de la reparación no puede ser negativo."
+                    messageSource.getMessage("reparacion.error.costo", null, locale)
             );
 
             return "redirect:/reparacion/editar/" + id
@@ -361,7 +368,7 @@ public class ReparacionController {
 
         redirectAttributes.addFlashAttribute(
                 "mensaje",
-                "La reparación fue actualizada correctamente."
+                messageSource.getMessage("reparacion.exito.actualizacion", null, locale)
         );
 
         return desdeAdmin

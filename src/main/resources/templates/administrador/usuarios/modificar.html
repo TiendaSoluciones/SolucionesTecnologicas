@@ -13,10 +13,10 @@
 
         <main class="container my-5">
 
-            <h2 class="mb-2">Modificar usuario</h2>
+            <h2 class="mb-2" th:text="#{admin.usuario.modificar.titulo}">Modificar usuario</h2>
 
             <p class="text-muted mb-4">
-                Actualiza la información de la cuenta seleccionada.
+                <span th:text="#{admin.usuario.modificar.descripcion}">Actualiza la información de la cuenta seleccionada.</span>
             </p>
 
             <div class="card shadow-sm border-0">
@@ -32,7 +32,7 @@
                         <div class="mb-3">
 
                             <label class="form-label">
-                                Nombre completo
+                                <span th:text="#{admin.usuario.nombre}">Nombre completo</span>
                             </label>
 
                             <input type="text"
@@ -45,7 +45,7 @@
                         <div class="mb-3">
 
                             <label class="form-label">
-                                Correo electrónico
+                                <span th:text="#{admin.usuario.correo}">Correo electrónico</span>
                             </label>
 
                             <input type="email"
@@ -58,7 +58,7 @@
                         <div class="mb-3">
 
                             <label class="form-label">
-                                Teléfono
+                                <span th:text="#{admin.usuario.telefono}">Teléfono</span>
                             </label>
 
                             <input type="text"
@@ -70,7 +70,7 @@
                         <div class="mb-4">
 
                             <label class="form-label">
-                                Rol del usuario
+                                <span th:text="#{admin.usuario.rol}">Rol del usuario</span>
                             </label>
 
                             <select class="form-select"
@@ -90,12 +90,12 @@
 
                             <button type="submit"
                                     class="btn btn-primary">
-                                Guardar cambios
+                                <span th:text="#{admin.accion.guardar}">Guardar cambios</span>
                             </button>
 
                             <a th:href="@{/administrador/usuarios}"
                                class="btn btn-outline-secondary">
-                                Cancelar
+                                <span th:text="#{admin.accion.cancelar}">Cancelar</span>
                             </a>
 
                         </div>

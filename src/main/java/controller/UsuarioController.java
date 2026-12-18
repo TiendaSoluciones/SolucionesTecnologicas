@@ -8,6 +8,8 @@ import service.RolService;
 import jakarta.servlet.http.HttpSession;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,6 +24,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import javax.imageio.ImageIO;
 import java.util.UUID;
+import java.util.Locale;
 import org.springframework.web.multipart.MultipartFile;
 
 @Controller
@@ -32,6 +35,9 @@ public class UsuarioController {
 
     @Autowired
     private RolService rolService;
+
+    @Autowired
+    private MessageSource messageSource;
 
     @GetMapping("/registro")
     public String registro(Model model) {
@@ -44,7 +50,8 @@ public class UsuarioController {
     @PostMapping("/usuario/guardar")
     public String guardar(
             @ModelAttribute Usuario usuario,
-            RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes,
+            Locale locale) {
 
         String nombre = usuario.getNombreCompleto();
 
@@ -52,7 +59,7 @@ public class UsuarioController {
                 || nombre.trim().length() > 100) {
 
             redirectAttributes.addFlashAttribute(
-                    "error", "El nombre debe tener entre 3 y 100 caracteres."
+                    "error", messageSource.getMessage("registro.error.nombre", null, locale)
             );
 
             return "redirect:/registro";
@@ -66,7 +73,7 @@ public class UsuarioController {
                         "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
 
             redirectAttributes.addFlashAttribute(
-                    "error", "Ingresá un correo electrónico válido."
+                    "error", messageSource.getMessage("registro.error.correo", null, locale)
             );
 
             return "redirect:/registro";
@@ -77,7 +84,7 @@ public class UsuarioController {
         if (telefono != null && telefono.trim().length() > 20) {
 
             redirectAttributes.addFlashAttribute(
-                    "error", "El teléfono no puede superar los 20 caracteres."
+                    "error", messageSource.getMessage("registro.error.telefono", null, locale)
             );
 
             return "redirect:/registro";
@@ -88,7 +95,7 @@ public class UsuarioController {
         if (contrasena == null || contrasena.isBlank()) {
 
             redirectAttributes.addFlashAttribute(
-                    "error", "La contraseña es obligatoria."
+                    "error", messageSource.getMessage("registro.error.contrasena", null, locale)
             );
 
             return "redirect:/registro";
@@ -108,7 +115,7 @@ public class UsuarioController {
         if (existe != null) {
 
             redirectAttributes.addFlashAttribute(
-                    "error", "Este correo ya se encuentra registrado."
+                    "error", messageSource.getMessage("registro.error.correo.existe", null, locale)
             );
 
             return "redirect:/registro";
@@ -119,7 +126,7 @@ public class UsuarioController {
         if (rolCliente == null) {
 
             redirectAttributes.addFlashAttribute(
-                    "error", "No se encontró el rol Cliente en la base de datos."
+                    "error", messageSource.getMessage("registro.error.rol", null, locale)
             );
 
             return "redirect:/registro";
@@ -130,7 +137,7 @@ public class UsuarioController {
         usuarioService.registrarUsuarioNuevo(usuario);
 
         redirectAttributes.addFlashAttribute(
-                "mensaje", "Tu cuenta fue creada correctamente."
+                "mensaje", messageSource.getMessage("registro.exito", null, locale)
         );
 
         return "redirect:/login";
@@ -147,7 +154,8 @@ public class UsuarioController {
             @RequestParam String correo,
             @RequestParam String contrasena,
             HttpSession session,
-            Model model) {
+            Model model,
+            Locale locale) {
 
         Usuario usuario = usuarioService.buscarPorCorreo(
                 correo.trim().toLowerCase()
@@ -156,7 +164,7 @@ public class UsuarioController {
         if (!usuarioService.validarContrasena(usuario, contrasena)) {
 
             model.addAttribute(
-                    "error", "Correo o contraseña incorrectos."
+                    "error", messageSource.getMessage("login.error.credenciales", null, locale)
             );
 
             return "usuario/login";
@@ -234,7 +242,7 @@ public class UsuarioController {
                 && !usuarioCorreo.getId().equals(usuario.getId())) {
 
             redirectAttributes.addFlashAttribute(
-                    "error", "El correo ya está siendo utilizado."
+                    "error", mensaje("perfil.error.correo")
             );
 
             return "redirect:/usuario/perfil";
@@ -259,7 +267,7 @@ public class UsuarioController {
         );
 
         redirectAttributes.addFlashAttribute(
-                "mensaje", "Perfil actualizado correctamente."
+                "mensaje", mensaje("perfil.exito.actualizado")
         );
 
         return "redirect:/usuario/perfil";
@@ -287,14 +295,14 @@ public String actualizarFoto(
 
     if (imagen.isEmpty()) {
         redirectAttributes.addFlashAttribute(
-                "error", "Seleccioná una imagen."
+                "error", mensaje("perfil.error.imagen.requerida")
         );
         return "redirect:/usuario/perfil";
     }
 
     if (imagen.getSize() > 5 * 1024 * 1024) {
         redirectAttributes.addFlashAttribute(
-                "error", "La imagen no puede superar los 5 MB."
+                "error", mensaje("perfil.error.imagen.tamano")
         );
         return "redirect:/usuario/perfil";
     }
@@ -303,7 +311,7 @@ public String actualizarFoto(
 
     if (nombreOriginal == null || !nombreOriginal.contains(".")) {
         redirectAttributes.addFlashAttribute(
-                "error", "El archivo no tiene una extensión válida."
+                "error", mensaje("perfil.error.extension")
         );
         return "redirect:/usuario/perfil";
     }
@@ -318,7 +326,7 @@ public String actualizarFoto(
             && !extension.equals(".webp")) {
 
         redirectAttributes.addFlashAttribute(
-                "error", "Usá una imagen JPG, PNG o WEBP."
+                "error", mensaje("perfil.error.formato")
         );
         return "redirect:/usuario/perfil";
     }
@@ -363,7 +371,7 @@ public String actualizarFoto(
         if (!imagenValida) {
             redirectAttributes.addFlashAttribute(
                     "error",
-                    "El archivo no es una imagen válida o está dañado."
+                    mensaje("perfil.error.imagen.invalida")
             );
             return "redirect:/usuario/perfil";
         }
@@ -389,13 +397,13 @@ public String actualizarFoto(
         );
 
         redirectAttributes.addFlashAttribute(
-                "mensaje", "Foto de perfil actualizada correctamente."
+                "mensaje", mensaje("perfil.exito.foto")
         );
 
     } catch (IOException e) {
 
         redirectAttributes.addFlashAttribute(
-                "error", "No se pudo guardar la imagen."
+                "error", mensaje("perfil.error.guardar.imagen")
         );
     }
 
@@ -409,5 +417,9 @@ public String actualizarFoto(
         session.invalidate();
 
         return "redirect:/";
+    }
+
+    private String mensaje(String clave) {
+        return messageSource.getMessage(clave, null, LocaleContextHolder.getLocale());
     }
 }

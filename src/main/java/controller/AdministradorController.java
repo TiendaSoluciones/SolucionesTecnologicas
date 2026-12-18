@@ -1,5 +1,8 @@
 package controller;
 
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -20,6 +23,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class AdministradorController {
+
+    @Autowired
+    private MessageSource messageSource;
 
     @Autowired
     private UsuarioService usuarioService;
@@ -169,7 +175,7 @@ public class AdministradorController {
                         "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
 
             redirectAttributes.addFlashAttribute(
-                    "error", "Revisá el nombre y el correo electrónico."
+                    "error", mensaje("admin.usuario.error.datos")
             );
 
             return "redirect:/administrador/usuarios/editar/" + datos.getId();
@@ -183,7 +189,7 @@ public class AdministradorController {
                 && !usuarioCorreo.getId().equals(usuario.getId())) {
 
             redirectAttributes.addFlashAttribute(
-                    "error", "Ese correo ya está siendo utilizado."
+                    "error", mensaje("admin.usuario.error.correo")
             );
 
             return "redirect:/administrador/usuarios/editar/" + datos.getId();
@@ -193,7 +199,7 @@ public class AdministradorController {
 
         if (nuevoRol == null) {
             redirectAttributes.addFlashAttribute(
-                    "error", "El rol seleccionado no es válido."
+                    "error", mensaje("admin.usuario.error.rol")
             );
 
             return "redirect:/administrador/usuarios/editar/" + datos.getId();
@@ -204,7 +210,7 @@ public class AdministradorController {
                 && !usuario.getRol().getId().equals(rolId)) {
 
             redirectAttributes.addFlashAttribute(
-                    "error", "No podés cambiar tu propio rol."
+                    "error", mensaje("admin.usuario.error.rol.propio")
             );
 
             return "redirect:/administrador/usuarios/editar/" + datos.getId();
@@ -220,10 +226,14 @@ public class AdministradorController {
         usuarioService.actualizarUsuario(usuario);
 
         redirectAttributes.addFlashAttribute(
-                "mensaje", "Usuario actualizado correctamente."
+                "mensaje", mensaje("admin.usuario.exito.actualizado")
         );
 
         return "redirect:/administrador/usuarios";
     }
 
+
+    private String mensaje(String clave) {
+        return messageSource.getMessage(clave, null, LocaleContextHolder.getLocale());
+    }
 }

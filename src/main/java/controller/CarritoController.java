@@ -1,5 +1,8 @@
 package controller;
 
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+
 import domain.Producto;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +17,9 @@ import service.ProductoService;
 
 @Controller
 public class CarritoController {
+
+    @Autowired
+    private MessageSource messageSource;
 
     @Autowired
     private CarritoService carritoService;
@@ -76,10 +82,10 @@ public class CarritoController {
 
             carritoService.agregarProducto(usuarioId, producto);
             redirectAttributes.addFlashAttribute(
-                    "mensajeCarrito", "Producto agregado al carrito correctamente.");
+                    "mensajeCarrito", mensaje("carrito.exito.agregado"));
         } else {
             redirectAttributes.addFlashAttribute(
-                    "errorCarrito", "El producto ya no está disponible.");
+                    "errorCarrito", mensaje("carrito.error.no.disponible"));
         }
 
         if (returnUrl == null || !returnUrl.startsWith("/")
@@ -133,5 +139,9 @@ public class CarritoController {
         );
 
         return "redirect:/carrito/listado";
+    }
+
+    private String mensaje(String clave) {
+        return messageSource.getMessage(clave, null, LocaleContextHolder.getLocale());
     }
 }

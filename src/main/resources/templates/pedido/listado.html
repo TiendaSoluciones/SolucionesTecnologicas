@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html xmlns:th="[http://www.thymeleaf.org](http://www.thymeleaf.org)"th:lang="${#locale.language}">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,14 +22,14 @@
                 </a>
 
                 <a class="btn btn-outline-primary" th:href="@{/carrito/listado}">
-                    Volver al carrito
+                    <span th:text="#{pedido.volver.carrito}">Volver al carrito</span>
                 </a>
             </div>
         </nav>
 
         <main class="container py-5">
 
-            <h2 class="mb-4 fw-bold" style="color: #173f70;">Mis pedidos</h2>
+            <h2 class="mb-4 fw-bold" style="color: #173f70;" th:text="#{pedido.listado.encabezado}">Mis pedidos</h2>
 
             <div class="alert alert-success"
                  th:if="${mensaje}"
@@ -41,7 +41,7 @@
             </div>
 
             <div class="alert alert-info" th:if="${#lists.isEmpty(pedidos)}">
-                Todavía no hay pedidos registrados.
+                <span th:text="#{pedido.listado.vacio}">Todavía no hay pedidos registrados.</span>
             </div>
 
             <div class="card shadow-sm border-0" th:unless="${#lists.isEmpty(pedidos)}">
@@ -75,14 +75,14 @@
 
                                     <td>
                                         <span class="badge bg-warning text-dark"
-                                              th:text="${pedido.estado}">
+                                              th:text="${pedido.estado == 'Pendiente' ? #messages.msg('pedido.estado.pendiente') : pedido.estado}">
                                         </span>
                                     </td>
 
                                     <td>
                                         <a class="btn btn-primary btn-sm" style="background-color: #1976d2; border-color: #1976d2;"
                                            th:href="@{/pedido/detalle/{id}(id=${pedido.id})}">
-                                            Ver detalle
+                                            <span th:text="#{pedido.ver.detalle}">Ver detalle</span>
                                         </a>
                                     </td>
 
@@ -97,7 +97,7 @@
 
             <div class="mt-4">
                 <a class="btn btn-primary" style="background-color: #1976d2; border-color: #1976d2;" th:href="@{/producto/listado}">
-                    Seguir comprando
+                    <span th:text="#{pedido.seguir.comprando}">Seguir comprando</span>
                 </a>
             </div>
 

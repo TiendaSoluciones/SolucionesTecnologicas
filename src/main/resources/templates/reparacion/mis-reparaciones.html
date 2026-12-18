@@ -135,7 +135,7 @@
                                           r.estado == 'Reparada' ? 'bg-success' :
                                           r.estado == 'Entregada' ? 'bg-secondary' :
                                           'bg-dark'}"
-                                          th:text="${r.estado}">
+                                          th:text="${#locale.language == 'en' ? (r.estado == 'Recibida' ? #messages.msg('reparacion.estado.recibida') : r.estado == 'En revisión' ? #messages.msg('reparacion.estado.revision') : r.estado == 'En reparación' ? #messages.msg('reparacion.estado.reparacion') : r.estado == 'Reparada' ? #messages.msg('reparacion.estado.reparada') : r.estado == 'Entregada' ? #messages.msg('reparacion.estado.entregada') : r.estado) : r.estado}">
                                         Recibida
                                     </span>
 

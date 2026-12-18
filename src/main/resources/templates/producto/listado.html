@@ -101,20 +101,20 @@
             <div class="alert alert-success alert-dismissible fade show mb-0" role="alert">
                 <i class="fa-solid fa-circle-check me-2"></i>
                 <span th:text="${mensajeCarrito}">Producto agregado al carrito correctamente.</span>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" th:attr="aria-label=#{general.cerrar}"></button>
             </div>
         </div>
         <div class="container mt-3" th:if="${errorCarrito != null}">
             <div class="alert alert-warning alert-dismissible fade show mb-0" role="alert">
                 <span th:text="${errorCarrito}">El producto ya no está disponible.</span>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" th:attr="aria-label=#{general.cerrar}"></button>
             </div>
         </div>
         <div class="container mt-3" th:if="${mensajeProducto != null}">
             <div class="alert alert-success alert-dismissible fade show" role="alert">
                 <i class="fa-solid fa-circle-check me-2"></i>
                 <span th:text="${mensajeProducto}"></span>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" th:attr="aria-label=#{general.cerrar}"></button>
             </div>
         </div>
 
@@ -122,7 +122,7 @@
             <div class="alert alert-warning alert-dismissible fade show" role="alert">
                 <i class="fa-solid fa-triangle-exclamation me-2"></i>
                 <span th:text="${errorProducto}"></span>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" th:attr="aria-label=#{general.cerrar}"></button>
             </div>
         </div>
 
@@ -560,7 +560,7 @@
 
                                     <form th:action="@{/producto/eliminar/{id}(id=${p.id})}"
                                           method="post"
-                                          onsubmit="return confirm('¿Está seguro de eliminar este producto?');">
+                                          th:onsubmit="|return confirm('#{catalogo.confirmar.eliminar}');">
 
                                         <input type="hidden"
                                                name="categoriaId"

@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="es"
+      th:lang="${#locale.language}"
       xmlns:th="http://www.thymeleaf.org">
 
     <head th:replace="~{administrador/fragmentos :: head('Administrar categorías')}">
@@ -15,16 +16,16 @@
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
 
                 <div>
-                    <h2 class="mb-1">Administrar categorías</h2>
+                    <h2 class="mb-1" th:text="#{admin.categorias.titulo}">Administrar categorías</h2>
                     <p class="text-muted mb-0">
-                        Consulta y organiza las categorías de la tienda.
+                        <span th:text="#{admin.categorias.descripcion}">Consulta y organiza las categorías de la tienda.</span>
                     </p>
                 </div>
 
                 <a th:href="@{/categoria/nuevo(desdeAdmin=true)}"
                    class="btn btn-primary">
                     <i class="fa-solid fa-plus me-1"></i>
-                    Nueva categoría
+                    <span th:text="#{admin.categorias.nueva}">Nueva categoría</span>
                 </a>
 
             </div>
@@ -35,7 +36,7 @@
                 <div class="col-md-4">
                     <div class="card border-0 shadow-sm">
                         <div class="card-body">
-                            <p class="text-muted mb-1">Categorías registradas</p>
+                            <p class="text-muted mb-1" th:text="#{admin.categorias.registradas}">Categorías registradas</p>
                             <h3 class="fw-bold mb-0"
                                 th:text="${totalCategorias}">0</h3>
                         </div>
@@ -70,10 +71,10 @@
 
                             <thead class="table-light">
                                 <tr>
-                                    <th>ID</th>
-                                    <th>Nombre</th>
-                                    <th>Descripción</th>
-                                    <th class="text-center">Acciones</th>
+                                    <th th:text="#{admin.tabla.id}">ID</th>
+                                    <th th:text="#{admin.tabla.nombre}">Nombre</th>
+                                    <th th:text="#{admin.tabla.descripcion}">Descripción</th>
+                                    <th class="text-center" th:text="#{admin.tabla.acciones}">Acciones</th>
                                 </tr>
                             </thead>
 
@@ -97,13 +98,13 @@
                                         <a th:href="@{/categoria/modificar/{id}(id=${categoria.id},desdeAdmin=true)}"
                                            class="btn btn-sm btn-outline-primary">
                                             <i class="fa-solid fa-pen"></i>
-                                            Editar
+                                            <span th:text="#{admin.accion.editar}">Editar</span>
                                         </a>
 
                                         <form th:action="@{/categoria/eliminar/{id}(id=${categoria.id})}"
                                               method="post"
                                               class="d-inline"
-                                              onsubmit="return confirm('¿Estás seguro de eliminar esta categoría?');">
+                                              th:onsubmit="|return confirm('#{admin.categorias.confirmar.eliminar}');|">
 
                                             <input type="hidden"
                                                    name="desdeAdmin"
@@ -112,7 +113,7 @@
                                             <button type="submit"
                                                     class="btn btn-sm btn-outline-danger">
                                                 <i class="fa-solid fa-trash"></i>
-                                                Eliminar
+                                                <span th:text="#{admin.accion.eliminar}">Eliminar</span>
                                             </button>
 
                                         </form>
@@ -124,7 +125,7 @@
                                 <tr th:if="${#lists.isEmpty(categorias)}">
                                     <td colspan="4"
                                         class="text-center text-muted py-4">
-                                        No hay categorías registradas.
+                                        <span th:text="#{admin.categorias.vacio}">No hay categorías registradas.</span>
                                     </td>
                                 </tr>
 
