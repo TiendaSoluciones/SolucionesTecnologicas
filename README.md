@@ -48,9 +48,9 @@ Para el desarrollo del proyecto se utilizaron las siguientes tecnologías y herr
 Para ejecutar el proyecto se necesita tener instalado:
 
 - JDK 21.
+- Spring Boot.
 - Apache NetBeans.
 - MySQL Server.
-- MySQL Workbench (opcional).
 - Maven.
 - Un navegador web.
 
