@@ -100,11 +100,11 @@ La propiedad `spring.jpa.hibernate.ddl-auto=update` permite que Hibernate actual
 
 El sistema contempla tres roles para comprobar los permisos y funcionalidades correspondientes.
 
-| Rol | Usuario | Contraseña |
+| Rol | Correo | Contraseña |
 |---|---|---|
-| Administrador | [Completar] | [Completar] |
-| Técnico | [Completar] | [Completar] |
-| Cliente | [Completar] | [Completar] |
+| Administrador | admin@gmail.com | 123 |
+| Técnico | tecnico@gmail.com | 123 |
+| Cliente | tucorreo | tucontra |
 
 **Importante:** completar esta tabla con las credenciales reales de las cuentas de prueba antes de entregar el proyecto.
 
